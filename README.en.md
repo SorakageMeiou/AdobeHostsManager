@@ -4,7 +4,7 @@
 
 ---
 
-**AdobeHostsManager (v1.1)** is a single-binary **GUI + CLI** Windows utility for automating **Adobe genuine-verification and telemetry blocking**. Double-click to launch the dark cyber-tech GUI (starts maximized with automatic system DPI scaling), or pass CLI flags for silent automation and Task Scheduler integration.
+**AdobeHostsManager (v1.1)** is a single-binary **GUI + CLI** Windows utility for automating **Adobe genuine-verification and telemetry blocking**. Double-click to launch the native Windows GUI (starts maximized with automatic system DPI scaling), or pass CLI flags for silent automation and Task Scheduler integration.
 
 * **Author**: `@空影メイオウ SORAKAGEMEIOU`
 * **Upstream Rule List**: [ignaciocastro/a-dove-is-dumb](https://github.com/ignaciocastro/a-dove-is-dumb)
@@ -29,8 +29,8 @@
 6. **Settings Persistence, Scheduled Tasks & Diagnostics**
    * Persists preferences in `%APPDATA%\AdobeHostsManager\settings.json`, reads system WinINET HTTP proxy, and manages a Windows Scheduled Task (`AdobeHostsManager_AutoUpdate`) for silent updates.
    * Built-in **DNS Block Verification** and **Mirror Latency Probe**.
-7. **Tech-Styled Dark UI with High-DPI & Manual Zoom**
-   * Pure WinForms + GDI+ vector UI (zero external dependencies beyond .NET Framework 4.x), dark title bar, maximized launch by default, Per-Monitor V2 DPI awareness, and live UI zoom (`Auto` / `90%`–`175%` or `Ctrl` + `+`/`-`/`0`).
+7. **Native Windows UI with High-DPI & Manual Zoom**
+   * Built with standard native Windows Forms controls and visual styles (zero external dependencies beyond .NET Framework 4.x), maximized launch by default, Per-Monitor V2 DPI awareness, and live UI zoom (`Auto` / `90%`–`175%` or `Ctrl` + `+`/`-`/`0`).
 
 ## Quick Start
 

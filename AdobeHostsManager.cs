@@ -3221,47 +3221,7 @@ namespace AdobeHostsManager
         }
     }
 
-    // ==================== 科技主题色板与 DPI/用户缩放引擎 ====================
-    internal static class TechTheme
-    {
-        public static readonly Color BgObsidian = Color.FromArgb(11, 15, 23);
-        public static readonly Color BgHeader = Color.FromArgb(14, 20, 32);
-        public static readonly Color BgSidebar = Color.FromArgb(15, 22, 35);
-        public static readonly Color BgCard = Color.FromArgb(20, 29, 46);
-        public static readonly Color BgCardHover = Color.FromArgb(26, 37, 58);
-        public static readonly Color BgInput = Color.FromArgb(13, 19, 30);
-        public static readonly Color BgTerminal = Color.FromArgb(8, 12, 18);
-
-        public static readonly Color BorderSubtle = Color.FromArgb(35, 50, 76);
-        public static readonly Color BorderBright = Color.FromArgb(56, 82, 122);
-
-        public static readonly Color AccentCyan = Color.FromArgb(6, 182, 212);
-        public static readonly Color AccentCyanBright = Color.FromArgb(34, 211, 238);
-        public static readonly Color AccentCrimson = Color.FromArgb(225, 29, 72);
-        public static readonly Color AccentCrimsonHover = Color.FromArgb(244, 63, 94);
-        public static readonly Color AccentEmerald = Color.FromArgb(16, 185, 129);
-        public static readonly Color AccentAmber = Color.FromArgb(245, 158, 11);
-        public static readonly Color AccentRed = Color.FromArgb(239, 68, 68);
-        public static readonly Color AccentViolet = Color.FromArgb(139, 92, 246);
-
-        public static readonly Color TextPrimary = Color.FromArgb(238, 244, 252);
-        public static readonly Color TextSecondary = Color.FromArgb(158, 174, 198);
-        public static readonly Color TextMuted = Color.FromArgb(100, 116, 142);
-
-        public static GraphicsPath CreateRoundedRectPath(Rectangle rect, int radius)
-        {
-            GraphicsPath path = new GraphicsPath();
-            int r = Math.Max(1, Math.Min(radius, Math.Min(rect.Width, rect.Height) / 2));
-            int d = r * 2;
-            path.AddArc(rect.X, rect.Y, d, d, 180, 90);
-            path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
-            path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
-            path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
-            path.CloseFigure();
-            return path;
-        }
-    }
-
+    // ==================== DPI 与用户缩放引擎 ====================
     internal class UiScaler
     {
         public int SystemDpi { get; private set; }
@@ -3301,786 +3261,21 @@ namespace AdobeHostsManager
 
         public Font Font(float pt, FontStyle style, bool mono)
         {
-            // 以 Pixel 为单位直接按 EffectiveScale 计算高度，确保在所有 Windows 缩放与用户缩放下与容器尺寸 100% 匹配不裁切
             float px = Math.Max(9.0f, pt * (96.0f / 72.0f) * EffectiveScale);
             string family = mono ? "Consolas" : "Microsoft YaHei UI";
             return new Font(family, px, style, GraphicsUnit.Pixel);
         }
     }
 
-    internal enum TechIconKind
+    internal class NativeListView : ListView
     {
-        Shield,
-        Dashboard,
-        Sliders,
-        Cpu,
-        List,
-        Radar,
-        Firewall,
-        Proxy,
-        Service,
-        Refresh,
-        Zap,
-        Trash,
-        Undo,
-        Check
-    }
-
-    internal static class VectorIcons
-    {
-        public static void DrawIcon(Graphics g, TechIconKind kind, RectangleF bounds, Color color, float strokeWidth)
-        {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            float x = bounds.X;
-            float y = bounds.Y;
-            float w = bounds.Width;
-            float h = bounds.Height;
-
-            using (Pen pen = new Pen(color, strokeWidth))
-            {
-                pen.LineJoin = LineJoin.Round;
-                pen.StartCap = LineCap.Round;
-                pen.EndCap = LineCap.Round;
-
-                switch (kind)
-                {
-                    case TechIconKind.Shield:
-                        using (GraphicsPath p = new GraphicsPath())
-                        {
-                            p.AddLine(x + w * 0.50f, y + h * 0.08f, x + w * 0.88f, y + h * 0.22f);
-                            p.AddLine(x + w * 0.88f, y + h * 0.22f, x + w * 0.84f, y + h * 0.58f);
-                            p.AddCurve(new[]
-                            {
-                                new PointF(x + w * 0.84f, y + h * 0.58f),
-                                new PointF(x + w * 0.70f, y + h * 0.80f),
-                                new PointF(x + w * 0.50f, y + h * 0.92f)
-                            });
-                            p.AddCurve(new[]
-                            {
-                                new PointF(x + w * 0.50f, y + h * 0.92f),
-                                new PointF(x + w * 0.30f, y + h * 0.80f),
-                                new PointF(x + w * 0.16f, y + h * 0.58f)
-                            });
-                            p.AddLine(x + w * 0.16f, y + h * 0.58f, x + w * 0.12f, y + h * 0.22f);
-                            p.CloseFigure();
-                            g.DrawPath(pen, p);
-                        }
-                        g.DrawLines(pen, new[]
-                        {
-                            new PointF(x + w * 0.34f, y + h * 0.50f),
-                            new PointF(x + w * 0.46f, y + h * 0.62f),
-                            new PointF(x + w * 0.68f, y + h * 0.38f)
-                        });
-                        break;
-
-                    case TechIconKind.Dashboard:
-                        float gGap = w * 0.10f;
-                        float box = (w - gGap * 3) / 2f;
-                        g.DrawRectangle(pen, x + gGap, y + gGap, box, box);
-                        g.DrawRectangle(pen, x + gGap * 2 + box, y + gGap, box, box * 0.72f);
-                        g.DrawRectangle(pen, x + gGap, y + gGap * 2 + box, box, box);
-                        g.DrawRectangle(pen, x + gGap * 2 + box, y + gGap * 2 + box * 0.72f, box, box * 1.28f);
-                        break;
-
-                    case TechIconKind.Sliders:
-                        for (int i = 0; i < 3; i++)
-                        {
-                            float ly = y + h * (0.24f + i * 0.26f);
-                            float kx = x + w * (i == 1 ? 0.68f : (i == 0 ? 0.34f : 0.48f));
-                            g.DrawLine(pen, x + w * 0.12f, ly, x + w * 0.88f, ly);
-                            using (SolidBrush br = new SolidBrush(color))
-                            {
-                                g.FillEllipse(br, kx - w * 0.08f, ly - h * 0.08f, w * 0.16f, h * 0.16f);
-                            }
-                        }
-                        break;
-
-                    case TechIconKind.Cpu:
-                    case TechIconKind.Service:
-                        g.DrawRectangle(pen, x + w * 0.24f, y + h * 0.24f, w * 0.52f, h * 0.52f);
-                        g.DrawRectangle(pen, x + w * 0.38f, y + h * 0.38f, w * 0.24f, h * 0.24f);
-                        g.DrawLine(pen, x + w * 0.38f, y + h * 0.10f, x + w * 0.38f, y + h * 0.24f);
-                        g.DrawLine(pen, x + w * 0.62f, y + h * 0.10f, x + w * 0.62f, y + h * 0.24f);
-                        g.DrawLine(pen, x + w * 0.38f, y + h * 0.76f, x + w * 0.38f, y + h * 0.90f);
-                        g.DrawLine(pen, x + w * 0.62f, y + h * 0.76f, x + w * 0.62f, y + h * 0.90f);
-                        g.DrawLine(pen, x + w * 0.10f, y + h * 0.38f, x + w * 0.24f, y + h * 0.38f);
-                        g.DrawLine(pen, x + w * 0.10f, y + h * 0.62f, x + w * 0.24f, y + h * 0.62f);
-                        g.DrawLine(pen, x + w * 0.76f, y + h * 0.38f, x + w * 0.90f, y + h * 0.38f);
-                        g.DrawLine(pen, x + w * 0.76f, y + h * 0.62f, x + w * 0.90f, y + h * 0.62f);
-                        break;
-
-                    case TechIconKind.List:
-                        for (int i = 0; i < 3; i++)
-                        {
-                            float ly = y + h * (0.25f + i * 0.25f);
-                            g.DrawLine(pen, x + w * 0.14f, ly, x + w * 0.22f, ly);
-                            g.DrawLine(pen, x + w * 0.34f, ly, x + w * 0.88f, ly);
-                        }
-                        break;
-
-                    case TechIconKind.Radar:
-                        g.DrawEllipse(pen, x + w * 0.12f, y + h * 0.12f, w * 0.76f, h * 0.76f);
-                        g.DrawEllipse(pen, x + w * 0.32f, y + h * 0.32f, w * 0.36f, h * 0.36f);
-                        g.DrawLine(pen, x + w * 0.50f, y + h * 0.50f, x + w * 0.80f, y + h * 0.24f);
-                        break;
-
-                    case TechIconKind.Firewall:
-                        g.DrawRectangle(pen, x + w * 0.14f, y + h * 0.20f, w * 0.72f, h * 0.60f);
-                        g.DrawLine(pen, x + w * 0.14f, y + h * 0.40f, x + w * 0.86f, y + h * 0.40f);
-                        g.DrawLine(pen, x + w * 0.14f, y + h * 0.60f, x + w * 0.86f, y + h * 0.60f);
-                        g.DrawLine(pen, x + w * 0.50f, y + h * 0.20f, x + w * 0.50f, y + h * 0.40f);
-                        g.DrawLine(pen, x + w * 0.36f, y + h * 0.40f, x + w * 0.36f, y + h * 0.60f);
-                        g.DrawLine(pen, x + w * 0.64f, y + h * 0.40f, x + w * 0.64f, y + h * 0.60f);
-                        g.DrawLine(pen, x + w * 0.50f, y + h * 0.60f, x + w * 0.50f, y + h * 0.80f);
-                        break;
-
-                    case TechIconKind.Proxy:
-                        g.DrawEllipse(pen, x + w * 0.12f, y + h * 0.12f, w * 0.76f, h * 0.76f);
-                        g.DrawEllipse(pen, x + w * 0.32f, y + h * 0.12f, w * 0.36f, h * 0.76f);
-                        g.DrawLine(pen, x + w * 0.12f, y + h * 0.50f, x + w * 0.88f, y + h * 0.50f);
-                        break;
-
-                    case TechIconKind.Refresh:
-                        g.DrawArc(pen, x + w * 0.16f, y + h * 0.16f, w * 0.68f, h * 0.68f, 35, 290);
-                        g.DrawLines(pen, new[]
-                        {
-                            new PointF(x + w * 0.68f, y + h * 0.18f),
-                            new PointF(x + w * 0.84f, y + h * 0.22f),
-                            new PointF(x + w * 0.76f, y + h * 0.38f)
-                        });
-                        break;
-
-                    case TechIconKind.Zap:
-                        g.DrawLines(pen, new[]
-                        {
-                            new PointF(x + w * 0.56f, y + h * 0.10f),
-                            new PointF(x + w * 0.24f, y + h * 0.54f),
-                            new PointF(x + w * 0.50f, y + h * 0.54f),
-                            new PointF(x + w * 0.44f, y + h * 0.90f),
-                            new PointF(x + w * 0.76f, y + h * 0.46f),
-                            new PointF(x + w * 0.50f, y + h * 0.46f),
-                            new PointF(x + w * 0.56f, y + h * 0.10f)
-                        });
-                        break;
-
-                    case TechIconKind.Check:
-                        g.DrawLines(pen, new[]
-                        {
-                            new PointF(x + w * 0.18f, y + h * 0.52f),
-                            new PointF(x + w * 0.42f, y + h * 0.76f),
-                            new PointF(x + w * 0.82f, y + h * 0.26f)
-                        });
-                        break;
-                }
-            }
-        }
-    }
-
-    // ==================== 自定义科技风 WinForms 控件 ====================
-    internal enum TechButtonStyle
-    {
-        PrimaryCrimson,
-        AccentCyan,
-        Secondary,
-        WarningAmber
-    }
-
-    internal class TechButton : Control
-    {
-        private bool _hover = false;
-        private bool _pressed = false;
-        private TechButtonStyle _style = TechButtonStyle.Secondary;
-        private TechIconKind? _iconKind = null;
-        private int _cornerRadius = 6;
-
-        public TechButtonStyle ButtonStyle
-        {
-            get { return _style; }
-            set { _style = value; Invalidate(); }
-        }
-
-        public TechIconKind? IconKind
-        {
-            get { return _iconKind; }
-            set { _iconKind = value; Invalidate(); }
-        }
-
-        public int CornerRadius
-        {
-            get { return _cornerRadius; }
-            set { _cornerRadius = value; Invalidate(); }
-        }
-
-        public TechButton()
-        {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
-                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
-            Cursor = Cursors.Hand;
-            BackColor = Color.Transparent;
-        }
-
-        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
-        protected override void OnMouseLeave(EventArgs e) { _hover = false; _pressed = false; Invalidate(); base.OnMouseLeave(e); }
-        protected override void OnMouseDown(MouseEventArgs e) { if (e.Button == MouseButtons.Left) { _pressed = true; Invalidate(); } base.OnMouseDown(e); }
-        protected override void OnMouseUp(MouseEventArgs e) { _pressed = false; Invalidate(); base.OnMouseUp(e); }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-
-            Rectangle rect = new Rectangle(1, 1, Math.Max(4, Width - 3), Math.Max(4, Height - 3));
-            Color c1, c2, borderColor, textColor;
-
-            if (!Enabled)
-            {
-                c1 = Color.FromArgb(22, 30, 44);
-                c2 = Color.FromArgb(18, 25, 38);
-                borderColor = Color.FromArgb(34, 46, 68);
-                textColor = TechTheme.TextMuted;
-            }
-            else if (_style == TechButtonStyle.PrimaryCrimson)
-            {
-                c1 = _pressed ? Color.FromArgb(170, 20, 52) : (_hover ? TechTheme.AccentCrimsonHover : TechTheme.AccentCrimson);
-                c2 = _pressed ? Color.FromArgb(136, 16, 44) : Color.FromArgb(165, 18, 52);
-                borderColor = Color.FromArgb(251, 113, 133);
-                textColor = Color.White;
-            }
-            else if (_style == TechButtonStyle.AccentCyan)
-            {
-                c1 = _pressed ? Color.FromArgb(8, 120, 148) : (_hover ? Color.FromArgb(14, 165, 198) : Color.FromArgb(8, 145, 178));
-                c2 = Color.FromArgb(6, 110, 140);
-                borderColor = TechTheme.AccentCyanBright;
-                textColor = Color.White;
-            }
-            else if (_style == TechButtonStyle.WarningAmber)
-            {
-                c1 = _pressed ? Color.FromArgb(160, 95, 8) : (_hover ? Color.FromArgb(234, 145, 15) : Color.FromArgb(202, 118, 10));
-                c2 = Color.FromArgb(165, 92, 8);
-                borderColor = Color.FromArgb(252, 211, 77);
-                textColor = Color.White;
-            }
-            else
-            {
-                c1 = _pressed ? Color.FromArgb(22, 32, 48) : (_hover ? TechTheme.BgCardHover : TechTheme.BgCard);
-                c2 = _pressed ? Color.FromArgb(18, 26, 40) : Color.FromArgb(16, 24, 38);
-                borderColor = _hover ? TechTheme.AccentCyan : TechTheme.BorderBright;
-                textColor = _hover ? Color.White : TechTheme.TextPrimary;
-            }
-
-            using (GraphicsPath path = TechTheme.CreateRoundedRectPath(rect, _cornerRadius))
-            {
-                using (LinearGradientBrush lgb = new LinearGradientBrush(rect, c1, c2, 90f))
-                {
-                    g.FillPath(lgb, path);
-                }
-                using (Pen pen = new Pen(borderColor, 1f))
-                {
-                    g.DrawPath(pen, path);
-                }
-            }
-
-            int iconSize = _iconKind.HasValue ? (int)Math.Round(Height * 0.42f) : 0;
-            int gap = _iconKind.HasValue ? Math.Max(4, iconSize / 3) : 0;
-            Size textSize = TextRenderer.MeasureText(g, Text, Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
-            int totalW = iconSize + gap + textSize.Width;
-            int startX = Math.Max(6, (Width - totalW) / 2);
-
-            if (_iconKind.HasValue)
-            {
-                float iy = (Height - iconSize) / 2f;
-                VectorIcons.DrawIcon(g, _iconKind.Value, new RectangleF(startX, iy, iconSize, iconSize), textColor, Math.Max(1.4f, iconSize / 10f));
-                startX += iconSize + gap;
-            }
-
-            Rectangle textRect = new Rectangle(startX, 0, Math.Max(10, Width - startX - 4), Height);
-            TextRenderer.DrawText(g, Text, Font, textRect, textColor, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-        }
-    }
-
-    internal class TechToggle : Control
-    {
-        private bool _checked = false;
-        private bool _hover = false;
-
-        public event EventHandler CheckedChanged;
-
-        public bool Checked
-        {
-            get { return _checked; }
-            set
-            {
-                if (_checked != value)
-                {
-                    _checked = value;
-                    Invalidate();
-                    if (CheckedChanged != null) CheckedChanged(this, EventArgs.Empty);
-                }
-            }
-        }
-
-        public TechToggle()
-        {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
-                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
-            Cursor = Cursors.Hand;
-            BackColor = Color.Transparent;
-        }
-
-        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
-        protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
-        protected override void OnClick(EventArgs e)
-        {
-            if (Enabled) Checked = !Checked;
-            base.OnClick(e);
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-
-            int trackH = Math.Max(16, (int)Math.Round(Height * 0.68f));
-            int trackW = (int)Math.Round(trackH * 1.85f);
-            int trackY = (Height - trackH) / 2;
-            Rectangle trackRect = new Rectangle(1, trackY, trackW, trackH);
-
-            Color trackBg = !Enabled
-                ? Color.FromArgb(24, 32, 46)
-                : (_checked ? Color.FromArgb(14, 116, 144) : Color.FromArgb(26, 36, 54));
-            Color trackBorder = !Enabled
-                ? TechTheme.BorderSubtle
-                : (_checked ? TechTheme.AccentCyanBright : (_hover ? TechTheme.BorderBright : TechTheme.BorderSubtle));
-
-            using (GraphicsPath path = TechTheme.CreateRoundedRectPath(trackRect, trackH / 2))
-            using (SolidBrush bg = new SolidBrush(trackBg))
-            using (Pen pen = new Pen(trackBorder, 1f))
-            {
-                g.FillPath(bg, path);
-                g.DrawPath(pen, path);
-            }
-
-            int knobPad = Math.Max(2, trackH / 7);
-            int knobSize = trackH - knobPad * 2;
-            int knobX = _checked ? (trackRect.Right - knobPad - knobSize) : (trackRect.X + knobPad);
-            Color knobColor = !Enabled ? TechTheme.TextMuted : (_checked ? TechTheme.AccentCyanBright : TechTheme.TextSecondary);
-            using (SolidBrush kb = new SolidBrush(knobColor))
-            {
-                g.FillEllipse(kb, knobX, trackRect.Y + knobPad, knobSize, knobSize);
-            }
-
-            int textX = trackRect.Right + Math.Max(6, trackH / 3);
-            Rectangle textRect = new Rectangle(textX, 0, Math.Max(10, Width - textX), Height);
-            Color fg = Enabled ? TechTheme.TextPrimary : TechTheme.TextMuted;
-            TextRenderer.DrawText(g, Text, Font, textRect, fg, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
-        }
-    }
-
-    internal class NavRailButton : Control
-    {
-        private bool _active = false;
-        private bool _hover = false;
-        private TechIconKind _icon = TechIconKind.Dashboard;
-
-        public bool IsActive
-        {
-            get { return _active; }
-            set { _active = value; Invalidate(); }
-        }
-
-        public TechIconKind IconKind
-        {
-            get { return _icon; }
-            set { _icon = value; Invalidate(); }
-        }
-
-        public NavRailButton()
-        {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
-                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            Cursor = Cursors.Hand;
-        }
-
-        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
-        protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            g.Clear(TechTheme.BgSidebar);
-
-            int padX = Math.Max(6, Width / 22);
-            Rectangle cardRect = new Rectangle(padX, 2, Width - padX * 2, Height - 4);
-
-            if (_active || _hover)
-            {
-                Color bg = _active ? Color.FromArgb(24, 38, 60) : Color.FromArgb(20, 30, 47);
-                using (GraphicsPath path = TechTheme.CreateRoundedRectPath(cardRect, 7))
-                using (SolidBrush br = new SolidBrush(bg))
-                {
-                    g.FillPath(br, path);
-                    if (_active)
-                    {
-                        using (Pen p = new Pen(Color.FromArgb(45, 78, 118), 1f))
-                        {
-                            g.DrawPath(p, path);
-                        }
-                    }
-                }
-            }
-
-            if (_active)
-            {
-                int barW = Math.Max(3, Width / 55);
-                Rectangle bar = new Rectangle(padX + 1, cardRect.Y + 6, barW, cardRect.Height - 12);
-                using (LinearGradientBrush lgb = new LinearGradientBrush(bar, TechTheme.AccentCyanBright, TechTheme.AccentCrimson, 90f))
-                {
-                    g.FillRectangle(lgb, bar);
-                }
-            }
-
-            int iconSize = Math.Max(14, (int)Math.Round(Height * 0.42f));
-            int iconX = padX + Math.Max(12, Width / 14);
-            float iconY = (Height - iconSize) / 2f;
-            Color fg = _active ? TechTheme.AccentCyanBright : (_hover ? TechTheme.TextPrimary : TechTheme.TextSecondary);
-            VectorIcons.DrawIcon(g, _icon, new RectangleF(iconX, iconY, iconSize, iconSize), fg, Math.Max(1.4f, iconSize / 10f));
-
-            int textX = iconX + iconSize + Math.Max(8, Width / 16);
-            Rectangle textRect = new Rectangle(textX, 0, Math.Max(10, Width - textX - padX - 4), Height);
-            TextRenderer.DrawText(g, Text, Font, textRect, _active ? Color.White : fg, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-        }
-    }
-
-    internal class HudCard : Panel
-    {
-        public Color AccentColor { get; set; }
-        public TechIconKind IconKind { get; set; }
-        public string HeadingText { get; set; }
-        public string StateText { get; set; }
-        public string DetailText { get; set; }
-        public Font HeadingFont { get; set; }
-        public Font StateFont { get; set; }
-        public Font DetailFont { get; set; }
-        public Color StateColor { get; set; }
-
-        public HudCard()
-        {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
-                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            AccentColor = TechTheme.AccentCyan;
-            StateColor = TechTheme.TextPrimary;
-            HeadingText = "";
-            StateText = "检测中...";
-            DetailText = "";
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            g.Clear(TechTheme.BgObsidian);
-
-            Rectangle rect = new Rectangle(1, 1, Math.Max(10, Width - 3), Math.Max(10, Height - 3));
-            using (GraphicsPath path = TechTheme.CreateRoundedRectPath(rect, 8))
-            {
-                using (LinearGradientBrush bg = new LinearGradientBrush(rect, TechTheme.BgCard, Color.FromArgb(14, 21, 34), 90f))
-                {
-                    g.FillPath(bg, path);
-                }
-                using (Pen borderPen = new Pen(TechTheme.BorderSubtle, 1f))
-                {
-                    g.DrawPath(borderPen, path);
-                }
-            }
-
-            // 顶部霓虹状态条
-            int stripeH = Math.Max(3, Height / 36);
-            Rectangle stripeRect = new Rectangle(rect.X + 10, rect.Y + 1, Math.Max(10, rect.Width - 20), stripeH);
-            using (LinearGradientBrush stripeBrush = new LinearGradientBrush(stripeRect, AccentColor, Color.FromArgb(40, AccentColor), 0f))
-            {
-                g.FillRectangle(stripeBrush, stripeRect);
-            }
-
-            int pad = Math.Max(10, Width / 18);
-            int iconSize = Math.Max(18, (int)Math.Round(Height * 0.24f));
-            Rectangle iconBox = new Rectangle(rect.Right - pad - iconSize, rect.Y + pad, iconSize, iconSize);
-            using (SolidBrush ib = new SolidBrush(Color.FromArgb(26, AccentColor)))
-            using (Pen ip = new Pen(Color.FromArgb(90, AccentColor), 1f))
-            {
-                g.FillEllipse(ib, iconBox);
-                g.DrawEllipse(ip, iconBox);
-            }
-            float inset = iconSize * 0.22f;
-            VectorIcons.DrawIcon(g, IconKind, new RectangleF(iconBox.X + inset, iconBox.Y + inset, iconSize - inset * 2, iconSize - inset * 2), AccentColor, Math.Max(1.4f, iconSize / 13f));
-
-            Font hFont = HeadingFont ?? Font;
-            Font sFont = StateFont ?? Font;
-            Font dFont = DetailFont ?? Font;
-
-            int textW = Math.Max(20, rect.Width - pad * 2 - iconSize - 6);
-            Rectangle hRect = new Rectangle(rect.X + pad, rect.Y + pad, textW, Math.Max(16, (int)(hFont.Height * 1.25f)));
-            TextRenderer.DrawText(g, HeadingText, hFont, hRect, TechTheme.TextSecondary, TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.EndEllipsis);
-
-            int sY = hRect.Bottom + Math.Max(3, Height / 28);
-            Rectangle sRect = new Rectangle(rect.X + pad, sY, Math.Max(20, rect.Width - pad * 2), Math.Max(20, (int)(sFont.Height * 1.3f)));
-            TextRenderer.DrawText(g, StateText, sFont, sRect, StateColor, TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.EndEllipsis);
-
-            int dY = sRect.Bottom + Math.Max(3, Height / 28);
-            Rectangle dRect = new Rectangle(rect.X + pad, dY, Math.Max(20, rect.Width - pad * 2), Math.Max(16, rect.Bottom - dY - pad / 2));
-            TextRenderer.DrawText(g, DetailText, dFont, dRect, TechTheme.TextMuted, TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak);
-        }
-    }
-
-    internal class HudBannerPanel : Panel
-    {
-        public HudBannerPanel()
-        {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
-                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            Rectangle rect = ClientRectangle;
-            if (rect.Width <= 0 || rect.Height <= 0) return;
-
-            using (LinearGradientBrush bg = new LinearGradientBrush(rect, Color.FromArgb(12, 18, 30), Color.FromArgb(17, 25, 40), 0f))
-            {
-                g.FillRectangle(bg, rect);
-            }
-
-            // 微弱科技斜线纹理
-            using (Pen gridPen = new Pen(Color.FromArgb(14, 34, 211, 238), 1f))
-            {
-                int step = Math.Max(16, rect.Height / 3);
-                for (int x = -rect.Height; x < rect.Width + rect.Height; x += step)
-                {
-                    g.DrawLine(gridPen, x, rect.Height, x + rect.Height, 0);
-                }
-            }
-
-            // 底部发光渐变线
-            Rectangle lineRect = new Rectangle(0, rect.Height - 2, rect.Width, 2);
-            using (LinearGradientBrush lineBrush = new LinearGradientBrush(lineRect, TechTheme.AccentCrimson, TechTheme.AccentCyan, 0f))
-            {
-                g.FillRectangle(lineBrush, lineRect);
-            }
-        }
-    }
-
-    internal class TechSectionPanel : Panel
-    {
-        public Color BorderColor { get; set; }
-        public int CornerRadius { get; set; }
-
-        public TechSectionPanel()
-        {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
-                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            BorderColor = TechTheme.BorderSubtle;
-            CornerRadius = 8;
-            BackColor = TechTheme.BgCard;
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(Parent != null ? Parent.BackColor : TechTheme.BgObsidian);
-            Rectangle rect = new Rectangle(1, 1, Math.Max(6, Width - 3), Math.Max(6, Height - 3));
-            using (GraphicsPath path = TechTheme.CreateRoundedRectPath(rect, CornerRadius))
-            using (SolidBrush br = new SolidBrush(BackColor))
-            using (Pen pen = new Pen(BorderColor, 1f))
-            {
-                g.FillPath(br, path);
-                g.DrawPath(pen, path);
-            }
-        }
-    }
-
-    internal class TechInputBox : Panel
-    {
-        public TextBox InnerTextBox { get; private set; }
-        private bool _focused = false;
-
-        public TechInputBox()
-        {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
-                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            BackColor = TechTheme.BgInput;
-            Padding = new Padding(8, 5, 8, 5);
-
-            InnerTextBox = new TextBox
-            {
-                BorderStyle = BorderStyle.None,
-                BackColor = TechTheme.BgInput,
-                ForeColor = TechTheme.TextPrimary,
-                Dock = DockStyle.Fill
-            };
-            InnerTextBox.GotFocus += delegate { _focused = true; Invalidate(); };
-            InnerTextBox.LostFocus += delegate { _focused = false; Invalidate(); };
-            Controls.Add(InnerTextBox);
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(Parent != null ? Parent.BackColor : TechTheme.BgCard);
-            Rectangle rect = new Rectangle(1, 1, Math.Max(6, Width - 3), Math.Max(6, Height - 3));
-            using (GraphicsPath path = TechTheme.CreateRoundedRectPath(rect, 5))
-            using (SolidBrush br = new SolidBrush(TechTheme.BgInput))
-            using (Pen pen = new Pen(_focused ? TechTheme.AccentCyan : TechTheme.BorderSubtle, 1f))
-            {
-                g.FillPath(br, path);
-                g.DrawPath(pen, path);
-            }
-        }
-    }
-
-    internal class TechComboBox : ComboBox
-    {
-        public TechComboBox()
-        {
-            DrawMode = DrawMode.OwnerDrawFixed;
-            DropDownStyle = ComboBoxStyle.DropDownList;
-            FlatStyle = FlatStyle.Flat;
-            BackColor = TechTheme.BgInput;
-            ForeColor = TechTheme.TextPrimary;
-        }
-
-        protected override void OnDrawItem(DrawItemEventArgs e)
-        {
-            if (e.Index < 0) return;
-            bool selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
-            Color bg = selected ? Color.FromArgb(24, 48, 72) : TechTheme.BgInput;
-            Color fg = selected ? TechTheme.AccentCyanBright : TechTheme.TextPrimary;
-
-            using (SolidBrush br = new SolidBrush(bg))
-            {
-                e.Graphics.FillRectangle(br, e.Bounds);
-            }
-
-            string text = Items[e.Index].ToString();
-            Rectangle textRect = new Rectangle(e.Bounds.X + 6, e.Bounds.Y, Math.Max(10, e.Bounds.Width - 10), e.Bounds.Height);
-            TextRenderer.DrawText(e.Graphics, text, Font, textRect, fg, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
-        }
-    }
-
-    internal class TechProgressBar : Control
-    {
-        private System.Windows.Forms.Timer _timer;
-        private float _offset = 0f;
-        private bool _active = false;
-
-        public bool IsActive
-        {
-            get { return _active; }
-            set
-            {
-                _active = value;
-                if (_active)
-                {
-                    if (_timer == null)
-                    {
-                        _timer = new System.Windows.Forms.Timer { Interval = 30 };
-                        _timer.Tick += delegate
-                        {
-                            _offset += 0.035f;
-                            if (_offset > 1.3f) _offset = -0.3f;
-                            Invalidate();
-                        };
-                    }
-                    _timer.Start();
-                }
-                else
-                {
-                    if (_timer != null) _timer.Stop();
-                }
-                Invalidate();
-            }
-        }
-
-        public TechProgressBar()
-        {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
-                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing && _timer != null)
-            {
-                _timer.Stop();
-                _timer.Dispose();
-                _timer = null;
-            }
-            base.Dispose(disposing);
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(Parent != null ? Parent.BackColor : TechTheme.BgObsidian);
-
-            Rectangle rect = new Rectangle(1, 1, Math.Max(8, Width - 3), Math.Max(4, Height - 3));
-            using (GraphicsPath path = TechTheme.CreateRoundedRectPath(rect, rect.Height / 2))
-            {
-                using (SolidBrush bg = new SolidBrush(TechTheme.BgInput))
-                {
-                    g.FillPath(bg, path);
-                }
-
-                if (_active)
-                {
-                    g.SetClip(path);
-                    int segW = Math.Max(28, (int)(rect.Width * 0.34f));
-                    int segX = rect.X + (int)(_offset * rect.Width) - segW / 2;
-                    Rectangle seg = new Rectangle(segX, rect.Y, segW, rect.Height);
-                    using (LinearGradientBrush lgb = new LinearGradientBrush(seg, Color.FromArgb(0, TechTheme.AccentCyan), TechTheme.AccentCyanBright, 0f))
-                    {
-                        ColorBlend cb = new ColorBlend(3);
-                        cb.Positions = new[] { 0f, 0.5f, 1f };
-                        cb.Colors = new[]
-                        {
-                            Color.FromArgb(0, TechTheme.AccentCyan),
-                            TechTheme.AccentCyanBright,
-                            Color.FromArgb(0, TechTheme.AccentCrimsonHover)
-                        };
-                        lgb.InterpolationColors = cb;
-                        g.FillRectangle(lgb, seg);
-                    }
-                    g.ResetClip();
-                }
-
-                using (Pen borderPen = new Pen(_active ? TechTheme.AccentCyan : TechTheme.BorderSubtle, 1f))
-                {
-                    g.DrawPath(borderPen, path);
-                }
-            }
-        }
-    }
-
-    internal class TechListView : ListView
-    {
-        public TechListView()
+        public NativeListView()
         {
             DoubleBuffered = true;
-            OwnerDraw = true;
             View = View.Details;
             FullRowSelect = true;
             HideSelection = false;
-            BorderStyle = BorderStyle.None;
-            BackColor = TechTheme.BgInput;
-            ForeColor = TechTheme.TextPrimary;
+            GridLines = true;
         }
 
         public void AutoFillLastColumn()
@@ -4091,7 +3286,7 @@ namespace AdobeHostsManager
             {
                 prevSum += Columns[i].Width;
             }
-            int remaining = ClientSize.Width - prevSum - 2;
+            int remaining = ClientSize.Width - prevSum - 4;
             if (remaining >= 60)
             {
                 Columns[Columns.Count - 1].Width = remaining;
@@ -4103,173 +3298,139 @@ namespace AdobeHostsManager
             base.OnResize(e);
             AutoFillLastColumn();
         }
-
-        protected override void OnDrawColumnHeader(DrawListViewColumnHeaderEventArgs e)
-        {
-            using (SolidBrush bg = new SolidBrush(Color.FromArgb(18, 27, 42)))
-            {
-                e.Graphics.FillRectangle(bg, e.Bounds);
-            }
-            using (Pen border = new Pen(TechTheme.BorderSubtle, 1f))
-            {
-                e.Graphics.DrawLine(border, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right, e.Bounds.Bottom - 1);
-                e.Graphics.DrawLine(border, e.Bounds.Right - 1, e.Bounds.Top + 4, e.Bounds.Right - 1, e.Bounds.Bottom - 4);
-            }
-            Rectangle tr = new Rectangle(e.Bounds.X + 8, e.Bounds.Y, Math.Max(4, e.Bounds.Width - 12), e.Bounds.Height);
-            TextRenderer.DrawText(e.Graphics, e.Header.Text, Font, tr, TechTheme.AccentCyanBright, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-        }
-
-        protected override void OnDrawItem(DrawListViewItemEventArgs e)
-        {
-            // 子项在 OnDrawSubItem 绘制
-        }
-
-        protected override void OnDrawSubItem(DrawListViewSubItemEventArgs e)
-        {
-            bool selected = e.Item.Selected;
-            Color bg = selected
-                ? Color.FromArgb(26, 48, 76)
-                : (e.ItemIndex % 2 == 0 ? TechTheme.BgInput : Color.FromArgb(16, 23, 36));
-
-            using (SolidBrush br = new SolidBrush(bg))
-            {
-                e.Graphics.FillRectangle(br, e.Bounds);
-            }
-
-            Color fg = TechTheme.TextPrimary;
-            if (e.SubItem.ForeColor != Color.Empty && e.SubItem.ForeColor != ForeColor)
-            {
-                fg = e.SubItem.ForeColor;
-            }
-            else if (e.Item.ForeColor != Color.Empty && e.Item.ForeColor != ForeColor && e.ColumnIndex == 0)
-            {
-                fg = e.Item.ForeColor;
-            }
-
-            Rectangle tr = new Rectangle(e.Bounds.X + 8, e.Bounds.Y, Math.Max(4, e.Bounds.Width - 12), e.Bounds.Height);
-            TextRenderer.DrawText(e.Graphics, e.SubItem.Text, Font, tr, fg, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
-        }
     }
 
-    // ==================== GUI 主窗体 ====================
+    // ==================== Windows 原生 GUI 主窗体 ====================
     internal class MainForm : Form
     {
         private AppSettings _settings;
         private UiScaler _scaler;
         private bool _isBusy = false;
         private bool _isRescaling = false;
-        private int _activePageIndex = 0;
-        private int _activeRuleSubTab = 0;
 
-        // 顶部 HUD
-        private HudBannerPanel _headerPanel;
-        private Panel _headerLogoBox;
+        // 顶部栏
+        private Panel _headerPanel;
+        private PictureBox _picLogo;
         private Label _lblTitle;
-        private Label _lblSubtitle;
-        private Label _lblAuthor;
-        private Label _lblZoomLabel;
-        private TechComboBox _cmbZoom;
-        private Label _lblAdminBadge;
-        private TechButton _btnElevate;
-        private TechButton _btnRefresh;
+        private LinkLabel _lnkAuthor;
+        private Label _lblZoom;
+        private ComboBox _cmbZoom;
+        private Label _lblAdminState;
+        private Button _btnElevate;
+        private Button _btnRefresh;
 
-        // 左侧导航栏
-        private Panel _sidebarPanel;
-        private NavRailButton[] _navButtons;
-        private Label _lblShieldFooter;
+        // 主选项卡
+        private TabControl _mainTabs;
+        private TabPage _tabDashboard;
+        private TabPage _tabStrategy;
+        private TabPage _tabServices;
+        private TabPage _tabRules;
+        private TabPage _tabDiagnostics;
 
-        // 内容区容器
-        private Panel _contentHost;
-        private Panel[] _pages;
+        // 底部状态栏
+        private StatusStrip _statusStrip;
+        private ToolStripStatusLabel _sslProtection;
+        private ToolStripStatusLabel _sslSpacer;
+        private ToolStripStatusLabel _sslShortcutHint;
 
-        // Page 0: 总览控制台
+        // Tab 0: 概览与日志
         private TableLayoutPanel _cardsGrid;
-        private HudCard _cardHosts;
-        private HudCard _cardFirewall;
-        private HudCard _cardServices;
-        private HudCard _cardProxy;
-        private TechButton _btnApply;
-        private TechButton _btnCheckUpdate;
-        private TechButton _btnRemove;
-        private TechButton _btnRestore;
-        private TechProgressBar _progressBar;
-        private TechSectionPanel _logSection;
-        private Label _lblLogTitle;
-        private TechButton _btnOpenHosts;
-        private TechButton _btnOpenAppData;
-        private TechButton _btnCopyLog;
-        private TechButton _btnClearLog;
+        private GroupBox _grpHosts;
+        private Label _lblHostsState;
+        private Label _lblHostsDetail;
+        private GroupBox _grpFirewall;
+        private Label _lblFwState;
+        private Label _lblFwDetail;
+        private GroupBox _grpServices;
+        private Label _lblSvcState;
+        private Label _lblSvcDetail;
+        private GroupBox _grpProxy;
+        private Label _lblProxyState;
+        private Label _lblProxyDetail;
+        private Button _btnApply;
+        private Button _btnCheckUpdate;
+        private Button _btnRemove;
+        private Button _btnRestore;
+        private ProgressBar _progressBar;
+        private GroupBox _grpLog;
+        private Button _btnOpenHosts;
+        private Button _btnOpenAppData;
+        private Button _btnCopyLog;
+        private Button _btnClearLog;
         private RichTextBox _rtbLog;
 
-        // Page 1: 策略、代理与自动更新
-        private TechSectionPanel _strategyCard;
-        private Label _lblStrategyHeader;
+        // Tab 1: 策略与自动更新
+        private GroupBox _grpStrategy;
         private Label _lblFwMode;
-        private TechComboBox _cmbFirewallMode;
+        private ComboBox _cmbFirewallMode;
         private Label _lblProxyMode;
-        private TechComboBox _cmbProxyMode;
+        private ComboBox _cmbProxyMode;
         private Label _lblHttpProxy;
-        private TechInputBox _txtHttpProxy;
-        private TechButton _btnReadSysProxy;
+        private TextBox _txtHttpProxy;
+        private Button _btnReadSysProxy;
         private Label _lblV2RayCfg;
-        private TechInputBox _txtV2RayConfig;
-        private TechButton _btnBrowseV2Ray;
-        private TechToggle _togOfflineOnly;
-        private TechToggle _togAutoDisableAgs;
-        private TechSectionPanel _sourcesCard;
-        private Label _lblSourcesHeader;
+        private TextBox _txtV2RayConfig;
+        private Button _btnBrowseV2Ray;
+        private CheckBox _chkOfflineOnly;
+        private CheckBox _chkAutoDisableAgs;
+
+        private GroupBox _grpSources;
         private Label _lblSourcesHint;
         private TextBox _txtCustomSources;
-        private TechButton _btnResetSources;
-        private TechButton _btnSaveSettings;
-        private TechSectionPanel _taskCard;
-        private Label _lblTaskHeader;
+        private Button _btnResetSources;
+        private Button _btnSaveSettings;
+
+        private GroupBox _grpTask;
         private Label _lblTaskStatus;
         private Label _lblTaskFreq;
-        private TechComboBox _cmbTaskFreq;
+        private ComboBox _cmbTaskFreq;
         private Label _lblTaskTime;
-        private TechInputBox _txtTaskTime;
-        private TechButton _btnCreateTask;
-        private TechButton _btnDeleteTask;
+        private TextBox _txtTaskTime;
+        private Button _btnCreateTask;
+        private Button _btnDeleteTask;
 
-        // Page 2: 服务与进程管控
-        private TechSectionPanel _servicesCard;
-        private Label _lblSvcHeader;
-        private TechButton _btnDisableAgs;
-        private TechButton _btnRestoreAgs;
-        private TechListView _lvServices;
-        private TechSectionPanel _procsCard;
-        private Label _lblProcHeader;
-        private TechButton _btnKillPopupProcs;
-        private TechButton _btnKillSelectedProc;
-        private TechButton _btnAddProcFirewall;
-        private TechListView _lvProcesses;
+        // Tab 2: 服务与进程管控
+        private GroupBox _grpAgsServices;
+        private Button _btnDisableAgs;
+        private Button _btnRestoreAgs;
+        private NativeListView _lvServices;
+        private GroupBox _grpAdobeProcs;
+        private Button _btnKillPopupProcs;
+        private Button _btnKillSelectedProc;
+        private Button _btnAddProcFirewall;
+        private NativeListView _lvProcesses;
 
-        // Page 3: 规则与白名单
-        private TechButton[] _ruleSubButtons;
-        private Panel[] _ruleSubPanels;
+        // Tab 3: 规则与白名单
+        private Button _btnSaveRules;
+        private Button _btnExportBundles;
+        private TabControl _ruleTabs;
+        private TabPage _rtExtraHosts;
+        private TabPage _rtWhitelist;
+        private TabPage _rtExtraFirewall;
+        private TabPage _rtBrowser;
         private Label _lblExtraHostsHint;
         private TextBox _txtExtraHosts;
         private Label _lblWhitelistHint;
         private TextBox _txtWhitelist;
         private Label _lblExtraFwHint;
-        private TechButton _btnBrowseExtraExe;
+        private Button _btnBrowseExtraExe;
         private TextBox _txtExtraFw;
-        private TechButton _btnSaveRules;
-        private TechButton _btnExportBundles;
-        private TechInputBox _txtRuleSearch;
+        private Label _lblRuleSearch;
+        private TextBox _txtRuleSearch;
         private Label _lblRuleCountInfo;
-        private TechListView _lvRulesBrowser;
+        private NativeListView _lvRulesBrowser;
         private List<string> _allCachedDomains = new List<string>();
         private List<string> _filteredDomains = new List<string>();
 
-        // Page 4: 系统诊断与自检
-        private TechButton _btnRunDnsCheck;
-        private TechButton _btnProbeMirrors;
-        private TechButton _btnFlushDns;
-        private TechListView _lvDnsResults;
-        private TechListView _lvMirrorResults;
+        // Tab 4: 系统诊断
+        private Button _btnRunDnsCheck;
+        private Button _btnProbeMirrors;
+        private Button _btnFlushDns;
         private Label _lblHealthSummary;
+        private GroupBox _grpDnsBox;
+        private NativeListView _lvDnsResults;
+        private GroupBox _grpMirrorBox;
+        private NativeListView _lvMirrorResults;
 
         private SystemStatusSnapshot _lastSnapshot;
 
@@ -4280,11 +3441,11 @@ namespace AdobeHostsManager
             _scaler = new UiScaler(initDpi, _settings.UiZoomPercent);
 
             AutoScaleMode = AutoScaleMode.None;
-            Text = "AdobeHostsManager";
+            Text = "AdobeHostsManager v1.1";
             FormBorderStyle = FormBorderStyle.Sizable;
             StartPosition = FormStartPosition.CenterScreen;
-            BackColor = TechTheme.BgObsidian;
-            ForeColor = TechTheme.TextPrimary;
+            BackColor = SystemColors.Control;
+            ForeColor = SystemColors.ControlText;
             KeyPreview = true;
 
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
@@ -4304,7 +3465,6 @@ namespace AdobeHostsManager
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            NativeMethods.EnableDarkTitleBar(Handle);
             int realDpi = NativeMethods.GetWindowDpiSafe(Handle);
             if (realDpi != _scaler.SystemDpi)
             {
@@ -4338,234 +3498,239 @@ namespace AdobeHostsManager
             base.WndProc(ref m);
         }
 
-        // ==================== UI 构建 ====================
+        private int S(float px) { return _scaler.S(px); }
+
+        // ==================== 构建 Windows 原生界面 ====================
         private void BuildAllUi()
         {
-            BuildHeaderHud();
-            BuildSidebar();
-            BuildContentPages();
-            SwitchPage(0);
+            BuildHeaderBar();
+            BuildStatusBar();
+            BuildMainTabs();
         }
 
-        private void BuildHeaderHud()
+        private void BuildHeaderBar()
         {
-            _headerPanel = new HudBannerPanel { Dock = DockStyle.Top };
-
-            _headerLogoBox = new Panel { BackColor = Color.Transparent };
-            _headerLogoBox.Paint += delegate(object s, PaintEventArgs pe)
+            _headerPanel = new Panel
             {
-                VectorIcons.DrawIcon(pe.Graphics, TechIconKind.Shield,
-                    new RectangleF(2, 2, _headerLogoBox.Width - 4, _headerLogoBox.Height - 4),
-                    TechTheme.AccentCyanBright, Math.Max(1.8f, _headerLogoBox.Width / 14f));
+                Dock = DockStyle.Top,
+                BackColor = SystemColors.Window
             };
+            _headerPanel.Paint += delegate(object s, PaintEventArgs pe)
+            {
+                using (Pen p = new Pen(SystemColors.ControlDark, 1f))
+                {
+                    pe.Graphics.DrawLine(p, 0, _headerPanel.Height - 1, _headerPanel.Width, _headerPanel.Height - 1);
+                }
+            };
+
+            _picLogo = new PictureBox
+            {
+                SizeMode = PictureBoxSizeMode.Zoom,
+                BackColor = Color.Transparent
+            };
+            if (Icon != null)
+            {
+                try { _picLogo.Image = Icon.ToBitmap(); } catch { }
+            }
 
             _lblTitle = new Label
             {
-                Text = "ADOBE HOSTS MANAGER",
-                ForeColor = Color.White,
-                BackColor = Color.Transparent,
-                AutoSize = true
-            };
-
-            _lblSubtitle = new Label
-            {
-                Text = "// SYSTEM SHIELD & TELEMETRY INTERCEPTOR",
-                ForeColor = TechTheme.AccentCyan,
-                BackColor = Color.Transparent,
-                UseMnemonic = false,
-                AutoSize = true
-            };
-
-            _lblAuthor = new Label
-            {
-                Text = "@空影メイオウ SORAKAGEMEIOU  [GitHub]",
-                ForeColor = TechTheme.TextSecondary,
-                BackColor = Color.Transparent,
+                Text = "AdobeHostsManager v1.1",
                 AutoSize = true,
-                Cursor = Cursors.Hand
+                ForeColor = SystemColors.ControlText,
+                BackColor = Color.Transparent
             };
-            _lblAuthor.MouseEnter += delegate { _lblAuthor.ForeColor = TechTheme.AccentCyanBright; };
-            _lblAuthor.MouseLeave += delegate { _lblAuthor.ForeColor = TechTheme.TextSecondary; };
-            _lblAuthor.Click += delegate { OpenUrl("https://github.com/SorakageMeiou/AdobeHostsManager"); };
 
-            _lblZoomLabel = new Label
+            _lnkAuthor = new LinkLabel
             {
-                Text = "缩放:",
-                ForeColor = TechTheme.TextSecondary,
-                BackColor = Color.Transparent,
-                TextAlign = ContentAlignment.MiddleRight
+                Text = "@空影メイオウ SORAKAGEMEIOU (GitHub)",
+                AutoSize = true,
+                BackColor = Color.Transparent
+            };
+            _lnkAuthor.LinkClicked += delegate { OpenUrl("https://github.com/SorakageMeiou/AdobeHostsManager"); };
+
+            _lblZoom = new Label
+            {
+                Text = "界面缩放:",
+                TextAlign = ContentAlignment.MiddleRight,
+                BackColor = Color.Transparent
             };
 
-            _cmbZoom = new TechComboBox();
+            _cmbZoom = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
             _cmbZoom.Items.AddRange(new object[] { "自动", "90%", "100%", "115%", "125%", "150%", "175%" });
             _cmbZoom.SelectedIndexChanged += OnZoomChanged;
 
-            _lblAdminBadge = new Label
+            _lblAdminState = new Label
             {
-                Text = "检测中...",
+                Text = "检测权限中...",
                 TextAlign = ContentAlignment.MiddleCenter,
-                ForeColor = Color.White,
-                BackColor = TechTheme.AccentEmerald
+                BorderStyle = BorderStyle.FixedSingle
             };
 
-            _btnElevate = new TechButton
+            _btnElevate = new Button
             {
                 Text = "管理员重启",
-                ButtonStyle = TechButtonStyle.WarningAmber,
+                UseVisualStyleBackColor = true,
                 Visible = false
             };
             _btnElevate.Click += OnElevateClick;
 
-            _btnRefresh = new TechButton
+            _btnRefresh = new Button
             {
-                Text = "刷新遥测",
-                ButtonStyle = TechButtonStyle.Secondary,
-                IconKind = TechIconKind.Refresh
+                Text = "刷新状态",
+                UseVisualStyleBackColor = true
             };
             _btnRefresh.Click += delegate { RefreshStatusAsync(); };
 
-            _headerPanel.Controls.Add(_headerLogoBox);
-            _headerPanel.Controls.Add(_lblTitle);
-            _headerPanel.Controls.Add(_lblSubtitle);
-            _headerPanel.Controls.Add(_lblAuthor);
-            _headerPanel.Controls.Add(_lblZoomLabel);
-            _headerPanel.Controls.Add(_cmbZoom);
-            _headerPanel.Controls.Add(_lblAdminBadge);
-            _headerPanel.Controls.Add(_btnElevate);
-            _headerPanel.Controls.Add(_btnRefresh);
+            _headerPanel.Controls.AddRange(new Control[]
+            {
+                _picLogo, _lblTitle, _lnkAuthor, _lblZoom, _cmbZoom, _lblAdminState, _btnElevate, _btnRefresh
+            });
             Controls.Add(_headerPanel);
         }
 
-        private void BuildSidebar()
+        private void BuildStatusBar()
         {
-            _sidebarPanel = new Panel
+            _statusStrip = new StatusStrip
             {
-                Dock = DockStyle.Left,
-                BackColor = TechTheme.BgSidebar
+                SizingGrip = true
             };
-            _sidebarPanel.Paint += delegate(object s, PaintEventArgs pe)
+            _sslProtection = new ToolStripStatusLabel { Text = "就绪" };
+            _sslSpacer = new ToolStripStatusLabel { Spring = true };
+            _sslShortcutHint = new ToolStripStatusLabel
             {
-                using (Pen p = new Pen(TechTheme.BorderSubtle, 1f))
+                Text = "快捷键: Ctrl + (+/-) 调整缩放 | Ctrl + 0 自动",
+                ForeColor = SystemColors.GrayText
+            };
+            _statusStrip.Items.AddRange(new ToolStripItem[] { _sslProtection, _sslSpacer, _sslShortcutHint });
+            Controls.Add(_statusStrip);
+        }
+
+        private void BuildMainTabs()
+        {
+            _mainTabs = new TabControl
+            {
+                Dock = DockStyle.Fill
+            };
+
+            _tabDashboard = new TabPage("概览与日志") { UseVisualStyleBackColor = true, AutoScroll = true };
+            _tabStrategy = new TabPage("策略与自动更新") { UseVisualStyleBackColor = true, AutoScroll = true };
+            _tabServices = new TabPage("服务与进程管控") { UseVisualStyleBackColor = true, AutoScroll = true };
+            _tabRules = new TabPage("规则与白名单") { UseVisualStyleBackColor = true, AutoScroll = true };
+            _tabDiagnostics = new TabPage("系统诊断") { UseVisualStyleBackColor = true, AutoScroll = true };
+
+            _mainTabs.TabPages.AddRange(new[]
+            {
+                _tabDashboard, _tabStrategy, _tabServices, _tabRules, _tabDiagnostics
+            });
+            _mainTabs.SelectedIndexChanged += delegate
+            {
+                if (_mainTabs.SelectedTab == _tabRules && _ruleTabs.SelectedTab == _rtBrowser && _allCachedDomains.Count == 0)
                 {
-                    pe.Graphics.DrawLine(p, _sidebarPanel.Width - 1, 0, _sidebarPanel.Width - 1, _sidebarPanel.Height);
+                    LoadRulesIntoBrowserAsync();
                 }
+                LayoutAllPages();
             };
 
-            _navButtons = new NavRailButton[5];
-            string[] titles = { "总览控制台", "策略与联动", "服务与进程", "规则与白名单", "诊断与自检" };
-            TechIconKind[] icons = { TechIconKind.Dashboard, TechIconKind.Sliders, TechIconKind.Cpu, TechIconKind.List, TechIconKind.Radar };
+            BuildTabDashboard(_tabDashboard);
+            BuildTabStrategy(_tabStrategy);
+            BuildTabServices(_tabServices);
+            BuildTabRules(_tabRules);
+            BuildTabDiagnostics(_tabDiagnostics);
 
-            for (int i = 0; i < 5; i++)
-            {
-                int idx = i;
-                NavRailButton btn = new NavRailButton
-                {
-                    Text = titles[i],
-                    IconKind = icons[i]
-                };
-                btn.Click += delegate { SwitchPage(idx); };
-                _navButtons[i] = btn;
-                _sidebarPanel.Controls.Add(btn);
-            }
-
-            _lblShieldFooter = new Label
-            {
-                Text = "● 防护引擎待命\r\nCtrl + (+/-) 缩放",
-                ForeColor = TechTheme.TextMuted,
-                BackColor = Color.Transparent
-            };
-            _sidebarPanel.Controls.Add(_lblShieldFooter);
-            Controls.Add(_sidebarPanel);
+            Controls.Add(_mainTabs);
+            _mainTabs.BringToFront();
         }
 
-        private void BuildContentPages()
+        private GroupBox CreateStatusGroupBox(string title, out Label stateLbl, out Label detailLbl)
         {
-            _contentHost = new Panel
+            GroupBox gb = new GroupBox
             {
-                Dock = DockStyle.Fill,
-                BackColor = TechTheme.BgObsidian
+                Text = title,
+                Dock = DockStyle.Fill
             };
-            Controls.Add(_contentHost);
-            // 确保 Dock 顺序：Header(Top) -> Sidebar(Left) -> ContentHost(Fill)
-            _contentHost.BringToFront();
-
-            _pages = new Panel[5];
-            for (int i = 0; i < 5; i++)
+            stateLbl = new Label
             {
-                _pages[i] = new Panel
-                {
-                    Dock = DockStyle.Fill,
-                    BackColor = TechTheme.BgObsidian,
-                    AutoScroll = true,
-                    Visible = false
-                };
-                _contentHost.Controls.Add(_pages[i]);
-            }
-
-            BuildPageDashboard(_pages[0]);
-            BuildPageStrategy(_pages[1]);
-            BuildPageServices(_pages[2]);
-            BuildPageRules(_pages[3]);
-            BuildPageDiagnostics(_pages[4]);
+                Text = "检测中...",
+                ForeColor = SystemColors.ControlText
+            };
+            detailLbl = new Label
+            {
+                Text = "",
+                ForeColor = SystemColors.GrayText
+            };
+            Label sLbl = stateLbl;
+            Label dLbl = detailLbl;
+            gb.Controls.Add(sLbl);
+            gb.Controls.Add(dLbl);
+            gb.Resize += delegate
+            {
+                int pad = S(12);
+                int top = S(22);
+                int w = Math.Max(40, gb.ClientSize.Width - pad * 2);
+                sLbl.Bounds = new Rectangle(pad, top, w, S(24));
+                dLbl.Bounds = new Rectangle(pad, top + S(26), w, Math.Max(S(34), gb.ClientSize.Height - top - S(30)));
+            };
+            return gb;
         }
 
-        private void BuildPageDashboard(Panel page)
+        private void BuildTabDashboard(TabPage page)
         {
             _cardsGrid = new TableLayoutPanel
             {
                 ColumnCount = 4,
-                RowCount = 1,
-                BackColor = Color.Transparent
+                RowCount = 1
             };
-            for (int c = 0; c < 4; c++)
+            for (int i = 0; i < 4; i++)
             {
                 _cardsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25f));
             }
             _cardsGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
-            _cardHosts = new HudCard { Dock = DockStyle.Fill, HeadingText = "系统 HOSTS 拦截", IconKind = TechIconKind.Shield, AccentColor = TechTheme.AccentCyan };
-            _cardFirewall = new HudCard { Dock = DockStyle.Fill, HeadingText = "WINDOWS 防火墙", IconKind = TechIconKind.Firewall, AccentColor = TechTheme.AccentEmerald };
-            _cardServices = new HudCard { Dock = DockStyle.Fill, HeadingText = "ADOBE 验证服务", IconKind = TechIconKind.Service, AccentColor = TechTheme.AccentAmber };
-            _cardProxy = new HudCard { Dock = DockStyle.Fill, HeadingText = "本机代理联动", IconKind = TechIconKind.Proxy, AccentColor = TechTheme.AccentViolet };
+            _grpHosts = CreateStatusGroupBox("系统 Hosts 状态", out _lblHostsState, out _lblHostsDetail);
+            _grpFirewall = CreateStatusGroupBox("Windows 防火墙", out _lblFwState, out _lblFwDetail);
+            _grpServices = CreateStatusGroupBox("Adobe 验证服务", out _lblSvcState, out _lblSvcDetail);
+            _grpProxy = CreateStatusGroupBox("本机代理环境", out _lblProxyState, out _lblProxyDetail);
 
-            _cardsGrid.Controls.Add(_cardHosts, 0, 0);
-            _cardsGrid.Controls.Add(_cardFirewall, 1, 0);
-            _cardsGrid.Controls.Add(_cardServices, 2, 0);
-            _cardsGrid.Controls.Add(_cardProxy, 3, 0);
+            _cardsGrid.Controls.Add(_grpHosts, 0, 0);
+            _cardsGrid.Controls.Add(_grpFirewall, 1, 0);
+            _cardsGrid.Controls.Add(_grpServices, 2, 0);
+            _cardsGrid.Controls.Add(_grpProxy, 3, 0);
 
-            _btnApply = new TechButton { Text = "一键更新 / 启用防护", ButtonStyle = TechButtonStyle.PrimaryCrimson, IconKind = TechIconKind.Zap };
+            _btnApply = new Button { Text = "一键更新 / 启用保护", UseVisualStyleBackColor = true };
             _btnApply.Click += OnApplyClick;
 
-            _btnCheckUpdate = new TechButton { Text = "检查规则更新", ButtonStyle = TechButtonStyle.AccentCyan, IconKind = TechIconKind.Refresh };
+            _btnCheckUpdate = new Button { Text = "检查规则更新", UseVisualStyleBackColor = true };
             _btnCheckUpdate.Click += OnCheckUpdateClick;
 
-            _btnRemove = new TechButton { Text = "移除受管规则", ButtonStyle = TechButtonStyle.Secondary };
+            _btnRemove = new Button { Text = "移除受管规则", UseVisualStyleBackColor = true };
             _btnRemove.Click += OnRemoveClick;
 
-            _btnRestore = new TechButton { Text = "还原 hosts 备份", ButtonStyle = TechButtonStyle.Secondary };
+            _btnRestore = new Button { Text = "还原 hosts 备份", UseVisualStyleBackColor = true };
             _btnRestore.Click += OnRestoreClick;
 
-            _progressBar = new TechProgressBar { Visible = false };
-
-            _logSection = new TechSectionPanel { BackColor = TechTheme.BgCard };
-            _lblLogTitle = new Label
+            _progressBar = new ProgressBar
             {
-                Text = "TELEMETRY STREAM // 实时执行日志",
-                ForeColor = TechTheme.AccentCyanBright,
-                BackColor = Color.Transparent
+                Style = ProgressBarStyle.Marquee,
+                MarqueeAnimationSpeed = 25,
+                Visible = false
             };
 
-            _btnOpenHosts = new TechButton { Text = "hosts 目录", ButtonStyle = TechButtonStyle.Secondary };
+            _grpLog = new GroupBox { Text = "实时执行日志" };
+            _btnOpenHosts = new Button { Text = "打开 hosts 目录", UseVisualStyleBackColor = true };
             _btnOpenHosts.Click += delegate { OpenExplorerFolder(CoreEngine.HostsDir); };
 
-            _btnOpenAppData = new TechButton { Text = "数据目录", ButtonStyle = TechButtonStyle.Secondary };
+            _btnOpenAppData = new Button { Text = "打开数据目录", UseVisualStyleBackColor = true };
             _btnOpenAppData.Click += delegate
             {
                 try { Directory.CreateDirectory(CoreEngine.AppDataFolder); } catch { }
                 OpenExplorerFolder(CoreEngine.AppDataFolder);
             };
 
-            _btnCopyLog = new TechButton { Text = "复制日志", ButtonStyle = TechButtonStyle.Secondary };
+            _btnCopyLog = new Button { Text = "复制日志", UseVisualStyleBackColor = true };
             _btnCopyLog.Click += delegate
             {
                 try
@@ -4573,48 +3738,38 @@ namespace AdobeHostsManager
                     if (!string.IsNullOrEmpty(_rtbLog.Text))
                     {
                         Clipboard.SetText(_rtbLog.Text);
-                        AppendLog("已将当前遥测日志复制到剪贴板。", LogLevel.Detail);
+                        AppendLog("已将当前日志复制到剪贴板。", LogLevel.Detail);
                     }
                 }
                 catch { }
             };
 
-            _btnClearLog = new TechButton { Text = "清空", ButtonStyle = TechButtonStyle.Secondary };
+            _btnClearLog = new Button { Text = "清空日志", UseVisualStyleBackColor = true };
             _btnClearLog.Click += delegate { _rtbLog.Clear(); };
 
             _rtbLog = new RichTextBox
             {
                 ReadOnly = true,
-                BorderStyle = BorderStyle.None,
-                BackColor = TechTheme.BgTerminal,
-                ForeColor = TechTheme.TextPrimary,
+                BorderStyle = BorderStyle.Fixed3D,
+                BackColor = SystemColors.Window,
+                ForeColor = SystemColors.WindowText,
                 DetectUrls = false
             };
 
-            _logSection.Controls.Add(_lblLogTitle);
-            _logSection.Controls.Add(_btnOpenHosts);
-            _logSection.Controls.Add(_btnOpenAppData);
-            _logSection.Controls.Add(_btnCopyLog);
-            _logSection.Controls.Add(_btnClearLog);
-            _logSection.Controls.Add(_rtbLog);
+            _grpLog.Controls.AddRange(new Control[] { _btnOpenHosts, _btnOpenAppData, _btnCopyLog, _btnClearLog, _rtbLog });
 
-            page.Controls.Add(_cardsGrid);
-            page.Controls.Add(_btnApply);
-            page.Controls.Add(_btnCheckUpdate);
-            page.Controls.Add(_btnRemove);
-            page.Controls.Add(_btnRestore);
-            page.Controls.Add(_progressBar);
-            page.Controls.Add(_logSection);
-            page.Resize += delegate { LayoutDashboardPage(); };
+            page.Controls.AddRange(new Control[]
+            {
+                _cardsGrid, _btnApply, _btnCheckUpdate, _btnRemove, _btnRestore, _progressBar, _grpLog
+            });
+            page.Resize += delegate { LayoutDashboardTab(); };
         }
 
-        private void BuildPageStrategy(Panel page)
+        private void BuildTabStrategy(TabPage page)
         {
-            _strategyCard = new TechSectionPanel();
-            _lblStrategyHeader = new Label { Text = "核心拦截与代理联动策略", ForeColor = TechTheme.AccentCyanBright, BackColor = Color.Transparent };
-
-            _lblFwMode = new Label { Text = "防火墙策略：", ForeColor = TechTheme.TextSecondary, BackColor = Color.Transparent };
-            _cmbFirewallMode = new TechComboBox();
+            _grpStrategy = new GroupBox { Text = "核心拦截与代理联动策略" };
+            _lblFwMode = new Label { Text = "防火墙策略：", TextAlign = ContentAlignment.MiddleLeft };
+            _cmbFirewallMode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
             _cmbFirewallMode.Items.AddRange(new object[]
             {
                 "智能扫描（已有类似规则时自动更新）",
@@ -4622,8 +3777,8 @@ namespace AdobeHostsManager
                 "跳过防火墙配置"
             });
 
-            _lblProxyMode = new Label { Text = "代理联动模式：", ForeColor = TechTheme.TextSecondary, BackColor = Color.Transparent };
-            _cmbProxyMode = new TechComboBox();
+            _lblProxyMode = new Label { Text = "代理联动模式：", TextAlign = ContentAlignment.MiddleLeft };
+            _cmbProxyMode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
             _cmbProxyMode.Items.AddRange(new object[]
             {
                 "自动检测本机代理（推荐）",
@@ -4633,15 +3788,15 @@ namespace AdobeHostsManager
                 "不联动（仅修改 hosts 与防火墙）"
             });
 
-            _lblHttpProxy = new Label { Text = "拉取 HTTP 代理：", ForeColor = TechTheme.TextSecondary, BackColor = Color.Transparent };
-            _txtHttpProxy = new TechInputBox();
-            _btnReadSysProxy = new TechButton { Text = "读取系统代理", ButtonStyle = TechButtonStyle.Secondary };
+            _lblHttpProxy = new Label { Text = "拉取 HTTP 代理：", TextAlign = ContentAlignment.MiddleLeft };
+            _txtHttpProxy = new TextBox { BorderStyle = BorderStyle.Fixed3D };
+            _btnReadSysProxy = new Button { Text = "读取系统代理", UseVisualStyleBackColor = true };
             _btnReadSysProxy.Click += delegate
             {
                 string detected = CoreEngine.DetectSystemHttpProxy();
                 if (!string.IsNullOrEmpty(detected))
                 {
-                    _txtHttpProxy.InnerTextBox.Text = detected;
+                    _txtHttpProxy.Text = detected;
                     AppendLog("已读取系统当前 HTTP 代理：" + detected, LogLevel.Success);
                 }
                 else
@@ -4650,150 +3805,139 @@ namespace AdobeHostsManager
                 }
             };
 
-            _lblV2RayCfg = new Label { Text = "V2Ray 配置文件：", ForeColor = TechTheme.TextSecondary, BackColor = Color.Transparent };
-            _txtV2RayConfig = new TechInputBox();
-            _btnBrowseV2Ray = new TechButton { Text = "浏览...", ButtonStyle = TechButtonStyle.Secondary };
+            _lblV2RayCfg = new Label { Text = "V2Ray 配置文件：", TextAlign = ContentAlignment.MiddleLeft };
+            _txtV2RayConfig = new TextBox { BorderStyle = BorderStyle.Fixed3D };
+            _btnBrowseV2Ray = new Button { Text = "浏览...", UseVisualStyleBackColor = true };
             _btnBrowseV2Ray.Click += OnBrowseV2RayClick;
 
-            _togOfflineOnly = new TechToggle { Text = "仅使用本地离线缓存列表（断网/内网环境）" };
-            _togAutoDisableAgs = new TechToggle { Text = "启用防护时同时停止并禁用 AGSService / AGMService 验证服务" };
+            _chkOfflineOnly = new CheckBox { Text = "仅使用本地离线缓存列表（断网/内网环境）", AutoSize = false };
+            _chkAutoDisableAgs = new CheckBox { Text = "启用防护时同时停止并禁用 AGSService / AGMService 验证服务", AutoSize = false };
 
-            _strategyCard.Controls.AddRange(new Control[]
+            _grpStrategy.Controls.AddRange(new Control[]
             {
-                _lblStrategyHeader, _lblFwMode, _cmbFirewallMode, _lblProxyMode, _cmbProxyMode,
-                _lblHttpProxy, _txtHttpProxy, _btnReadSysProxy, _lblV2RayCfg, _txtV2RayConfig, _btnBrowseV2Ray,
-                _togOfflineOnly, _togAutoDisableAgs
+                _lblFwMode, _cmbFirewallMode, _lblProxyMode, _cmbProxyMode,
+                _lblHttpProxy, _txtHttpProxy, _btnReadSysProxy,
+                _lblV2RayCfg, _txtV2RayConfig, _btnBrowseV2Ray,
+                _chkOfflineOnly, _chkAutoDisableAgs
             });
 
-            _sourcesCard = new TechSectionPanel();
-            _lblSourcesHeader = new Label { Text = "在线规则源与镜像列表", ForeColor = TechTheme.AccentCyanBright, BackColor = Color.Transparent };
-            _lblSourcesHint = new Label { Text = "每行一个 URL，按从上到下顺序自动故障转移。留空则恢复使用内置官方源与 CDN 镜像：", ForeColor = TechTheme.TextMuted, BackColor = Color.Transparent };
+            _grpSources = new GroupBox { Text = "在线规则源与镜像列表" };
+            _lblSourcesHint = new Label
+            {
+                Text = "每行一个 URL，按从上到下顺序自动故障转移。留空则恢复使用内置官方源与 CDN 镜像：",
+                ForeColor = SystemColors.GrayText
+            };
             _txtCustomSources = new TextBox
             {
                 Multiline = true,
                 ScrollBars = ScrollBars.Both,
                 WordWrap = false,
-                BorderStyle = BorderStyle.FixedSingle,
-                BackColor = TechTheme.BgInput,
-                ForeColor = TechTheme.TextPrimary
+                BorderStyle = BorderStyle.Fixed3D
             };
-            _btnResetSources = new TechButton { Text = "恢复默认镜像", ButtonStyle = TechButtonStyle.Secondary };
+            _btnResetSources = new Button { Text = "恢复默认镜像", UseVisualStyleBackColor = true };
             _btnResetSources.Click += delegate
             {
                 _txtCustomSources.Text = string.Join("\r\n", CoreEngine.DefaultSourceUrls);
             };
-            _btnSaveSettings = new TechButton { Text = "保存当前策略配置", ButtonStyle = TechButtonStyle.AccentCyan };
+            _btnSaveSettings = new Button { Text = "保存当前策略配置", UseVisualStyleBackColor = true };
             _btnSaveSettings.Click += delegate
             {
                 SaveSettingsFromUi();
                 AppendLog("策略与镜像配置已保存至 settings.json。", LogLevel.Success);
             };
-
-            _sourcesCard.Controls.AddRange(new Control[]
+            _grpSources.Controls.AddRange(new Control[]
             {
-                _lblSourcesHeader, _lblSourcesHint, _txtCustomSources, _btnResetSources, _btnSaveSettings
+                _lblSourcesHint, _txtCustomSources, _btnResetSources, _btnSaveSettings
             });
 
-            _taskCard = new TechSectionPanel();
-            _lblTaskHeader = new Label { Text = "Windows 计划任务自动更新", ForeColor = TechTheme.AccentCyanBright, BackColor = Color.Transparent };
-            _lblTaskStatus = new Label { Text = "任务状态：检测中...", ForeColor = TechTheme.TextSecondary, BackColor = Color.Transparent };
-            _lblTaskFreq = new Label { Text = "更新频率：", ForeColor = TechTheme.TextSecondary, BackColor = Color.Transparent };
-            _cmbTaskFreq = new TechComboBox();
+            _grpTask = new GroupBox { Text = "Windows 计划任务自动更新" };
+            _lblTaskStatus = new Label { Text = "自动任务：检测中...", TextAlign = ContentAlignment.MiddleRight };
+            _lblTaskFreq = new Label { Text = "更新频率：", TextAlign = ContentAlignment.MiddleLeft };
+            _cmbTaskFreq = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
             _cmbTaskFreq.Items.AddRange(new object[] { "每天定时 (DAILY)", "每周日定时 (WEEKLY)", "用户登录时 (ONLOGON)" });
             _cmbTaskFreq.SelectedIndex = 0;
 
-            _lblTaskTime = new Label { Text = "触发时间：", ForeColor = TechTheme.TextSecondary, BackColor = Color.Transparent };
-            _txtTaskTime = new TechInputBox();
-            _txtTaskTime.InnerTextBox.Text = "03:00";
-
-            _btnCreateTask = new TechButton { Text = "创建 / 更新自动任务", ButtonStyle = TechButtonStyle.AccentCyan };
+            _lblTaskTime = new Label { Text = "触发时间：", TextAlign = ContentAlignment.MiddleLeft };
+            _txtTaskTime = new TextBox { BorderStyle = BorderStyle.Fixed3D, Text = "03:00" };
+            _btnCreateTask = new Button { Text = "创建 / 更新自动任务", UseVisualStyleBackColor = true };
             _btnCreateTask.Click += OnCreateTaskClick;
-            _btnDeleteTask = new TechButton { Text = "删除自动任务", ButtonStyle = TechButtonStyle.Secondary };
+            _btnDeleteTask = new Button { Text = "删除自动任务", UseVisualStyleBackColor = true };
             _btnDeleteTask.Click += OnDeleteTaskClick;
 
-            _taskCard.Controls.AddRange(new Control[]
+            _grpTask.Controls.AddRange(new Control[]
             {
-                _lblTaskHeader, _lblTaskStatus, _lblTaskFreq, _cmbTaskFreq, _lblTaskTime, _txtTaskTime,
-                _btnCreateTask, _btnDeleteTask
+                _lblTaskStatus, _lblTaskFreq, _cmbTaskFreq, _lblTaskTime, _txtTaskTime, _btnCreateTask, _btnDeleteTask
             });
 
-            page.Controls.Add(_strategyCard);
-            page.Controls.Add(_sourcesCard);
-            page.Controls.Add(_taskCard);
-            page.Resize += delegate { LayoutStrategyPage(); };
+            page.Controls.AddRange(new Control[] { _grpStrategy, _grpSources, _grpTask });
+            page.Resize += delegate { LayoutStrategyTab(); };
         }
 
-        private void BuildPageServices(Panel page)
+        private void BuildTabServices(TabPage page)
         {
-            _servicesCard = new TechSectionPanel();
-            _lblSvcHeader = new Label { Text = "Adobe 正版验证与后台系统服务 (Windows Services)", ForeColor = TechTheme.AccentCyanBright, BackColor = Color.Transparent };
-            _btnDisableAgs = new TechButton { Text = "停止并禁用正版验证服务 (AGS/AGM)", ButtonStyle = TechButtonStyle.PrimaryCrimson };
+            _grpAgsServices = new GroupBox { Text = "Adobe 正版验证与后台系统服务 (Windows Services)" };
+            _btnDisableAgs = new Button { Text = "停止并禁用正版验证服务 (AGS/AGM)", UseVisualStyleBackColor = true };
             _btnDisableAgs.Click += OnDisableAgsClick;
-            _btnRestoreAgs = new TechButton { Text = "恢复服务默认状态", ButtonStyle = TechButtonStyle.Secondary };
+            _btnRestoreAgs = new Button { Text = "恢复服务默认状态", UseVisualStyleBackColor = true };
             _btnRestoreAgs.Click += OnRestoreAgsClick;
 
-            _lvServices = new TechListView();
-            _lvServices.Columns.Add("服务名", 140);
-            _lvServices.Columns.Add("显示名称", 220);
-            _lvServices.Columns.Add("运行状态", 100);
-            _lvServices.Columns.Add("启动方式", 100);
-            _lvServices.Columns.Add("程序路径", 300);
+            _lvServices = new NativeListView();
+            _lvServices.Columns.Add("服务名", 130);
+            _lvServices.Columns.Add("显示名称", 230);
+            _lvServices.Columns.Add("运行状态", 95);
+            _lvServices.Columns.Add("启动方式", 95);
+            _lvServices.Columns.Add("程序路径", 280);
+            _grpAgsServices.Controls.AddRange(new Control[] { _btnDisableAgs, _btnRestoreAgs, _lvServices });
 
-            _servicesCard.Controls.AddRange(new Control[] { _lblSvcHeader, _btnDisableAgs, _btnRestoreAgs, _lvServices });
-
-            _procsCard = new TechSectionPanel();
-            _lblProcHeader = new Label { Text = "正在运行的 Adobe 后台与弹窗相关进程", ForeColor = TechTheme.AccentCyanBright, BackColor = Color.Transparent };
-            _btnKillPopupProcs = new TechButton { Text = "一键清理验证弹窗进程", ButtonStyle = TechButtonStyle.WarningAmber };
+            _grpAdobeProcs = new GroupBox { Text = "正在运行的 Adobe 后台与弹窗相关进程" };
+            _btnKillPopupProcs = new Button { Text = "一键清理验证弹窗进程", UseVisualStyleBackColor = true };
             _btnKillPopupProcs.Click += OnKillPopupProcsClick;
-            _btnKillSelectedProc = new TechButton { Text = "结束选中进程", ButtonStyle = TechButtonStyle.Secondary };
+            _btnKillSelectedProc = new Button { Text = "结束选中进程", UseVisualStyleBackColor = true };
             _btnKillSelectedProc.Click += OnKillSelectedProcClick;
-            _btnAddProcFirewall = new TechButton { Text = "将选中进程加入防火墙规则", ButtonStyle = TechButtonStyle.AccentCyan };
+            _btnAddProcFirewall = new Button { Text = "将选中进程加入防火墙规则", UseVisualStyleBackColor = true };
             _btnAddProcFirewall.Click += OnAddSelectedProcToFirewallClick;
 
-            _lvProcesses = new TechListView();
+            _lvProcesses = new NativeListView();
             _lvProcesses.Columns.Add("PID", 75);
-            _lvProcesses.Columns.Add("进程名", 180);
+            _lvProcesses.Columns.Add("进程名", 170);
             _lvProcesses.Columns.Add("类型标记", 120);
             _lvProcesses.Columns.Add("内存", 80);
-            _lvProcesses.Columns.Add("可执行文件路径", 360);
+            _lvProcesses.Columns.Add("可执行文件路径", 320);
+            _grpAdobeProcs.Controls.AddRange(new Control[]
+            {
+                _btnKillPopupProcs, _btnKillSelectedProc, _btnAddProcFirewall, _lvProcesses
+            });
 
-            _procsCard.Controls.AddRange(new Control[] { _lblProcHeader, _btnKillPopupProcs, _btnKillSelectedProc, _btnAddProcFirewall, _lvProcesses });
-
-            page.Controls.Add(_servicesCard);
-            page.Controls.Add(_procsCard);
-            page.Resize += delegate { LayoutServicesPage(); };
+            page.Controls.AddRange(new Control[] { _grpAgsServices, _grpAdobeProcs });
+            page.Resize += delegate { LayoutServicesTab(); };
         }
 
-        private void BuildPageRules(Panel page)
+        private void BuildTabRules(TabPage page)
         {
-            string[] subTitles = { "额外屏蔽域名", "白名单放行", "额外防火墙目标", "规则浏览器 & 导出" };
-            _ruleSubButtons = new TechButton[4];
-            _ruleSubPanels = new Panel[4];
-
-            for (int i = 0; i < 4; i++)
-            {
-                int idx = i;
-                _ruleSubButtons[i] = new TechButton { Text = subTitles[i], ButtonStyle = TechButtonStyle.Secondary };
-                _ruleSubButtons[i].Click += delegate { SwitchRuleSubTab(idx); };
-                page.Controls.Add(_ruleSubButtons[i]);
-
-                _ruleSubPanels[i] = new Panel { BackColor = TechTheme.BgCard, Visible = false };
-                page.Controls.Add(_ruleSubPanels[i]);
-            }
-
-            _btnSaveRules = new TechButton { Text = "保存规则配置", ButtonStyle = TechButtonStyle.PrimaryCrimson };
+            _btnSaveRules = new Button { Text = "保存规则配置", UseVisualStyleBackColor = true };
             _btnSaveRules.Click += OnSaveRuleFilesClick;
-            _btnExportBundles = new TechButton { Text = "导出全套规则包", ButtonStyle = TechButtonStyle.AccentCyan };
+            _btnExportBundles = new Button { Text = "导出全套规则包", UseVisualStyleBackColor = true };
             _btnExportBundles.Click += OnExportBundlesClick;
-            page.Controls.Add(_btnSaveRules);
-            page.Controls.Add(_btnExportBundles);
 
-            // SubTab 0: Extra Hosts
+            _ruleTabs = new TabControl();
+            _rtExtraHosts = new TabPage("额外屏蔽域名 (AdobeHosts_Extra.txt)") { UseVisualStyleBackColor = true };
+            _rtWhitelist = new TabPage("白名单放行 (AdobeHosts_Whitelist.txt)") { UseVisualStyleBackColor = true };
+            _rtExtraFirewall = new TabPage("额外防火墙目标 (AdobeFirewall_Extra.txt)") { UseVisualStyleBackColor = true };
+            _rtBrowser = new TabPage("规则浏览器 & 导出") { UseVisualStyleBackColor = true };
+            _ruleTabs.TabPages.AddRange(new[] { _rtExtraHosts, _rtWhitelist, _rtExtraFirewall, _rtBrowser });
+            _ruleTabs.SelectedIndexChanged += delegate
+            {
+                if (_ruleTabs.SelectedTab == _rtBrowser && _allCachedDomains.Count == 0)
+                {
+                    LoadRulesIntoBrowserAsync();
+                }
+                LayoutRulesTab();
+            };
+
             _lblExtraHostsHint = new Label
             {
                 Text = "每行填写一个需要额外屏蔽的域名（支持 example.com 或 0.0.0.0 example.com，# 为注释）。保存至 AppData。",
-                ForeColor = TechTheme.TextSecondary,
-                BackColor = Color.Transparent
+                ForeColor = SystemColors.GrayText
             };
             _txtExtraHosts = new TextBox
             {
@@ -4801,19 +3945,14 @@ namespace AdobeHostsManager
                 ScrollBars = ScrollBars.Both,
                 WordWrap = false,
                 AcceptsReturn = true,
-                BorderStyle = BorderStyle.FixedSingle,
-                BackColor = TechTheme.BgInput,
-                ForeColor = TechTheme.TextPrimary
+                BorderStyle = BorderStyle.Fixed3D
             };
-            _ruleSubPanels[0].Controls.Add(_lblExtraHostsHint);
-            _ruleSubPanels[0].Controls.Add(_txtExtraHosts);
+            _rtExtraHosts.Controls.AddRange(new Control[] { _lblExtraHostsHint, _txtExtraHosts });
 
-            // SubTab 1: Whitelist
             _lblWhitelistHint = new Label
             {
                 Text = "白名单域名将被自动放行（例如需要恢复 Adobe Fonts、Behance 或特定云服务时在此逐行添加域名）。",
-                ForeColor = TechTheme.TextSecondary,
-                BackColor = Color.Transparent
+                ForeColor = SystemColors.GrayText
             };
             _txtWhitelist = new TextBox
             {
@@ -4821,21 +3960,16 @@ namespace AdobeHostsManager
                 ScrollBars = ScrollBars.Both,
                 WordWrap = false,
                 AcceptsReturn = true,
-                BorderStyle = BorderStyle.FixedSingle,
-                BackColor = TechTheme.BgInput,
-                ForeColor = TechTheme.TextPrimary
+                BorderStyle = BorderStyle.Fixed3D
             };
-            _ruleSubPanels[1].Controls.Add(_lblWhitelistHint);
-            _ruleSubPanels[1].Controls.Add(_txtWhitelist);
+            _rtWhitelist.Controls.AddRange(new Control[] { _lblWhitelistHint, _txtWhitelist });
 
-            // SubTab 2: Extra Firewall
             _lblExtraFwHint = new Label
             {
                 Text = "每行填写一个 .exe 程序完整路径或 IP/CIDR 段（例如 192.150.14.0/24）。",
-                ForeColor = TechTheme.TextSecondary,
-                BackColor = Color.Transparent
+                ForeColor = SystemColors.GrayText
             };
-            _btnBrowseExtraExe = new TechButton { Text = "浏览添加 .exe...", ButtonStyle = TechButtonStyle.Secondary };
+            _btnBrowseExtraExe = new Button { Text = "浏览添加 .exe...", UseVisualStyleBackColor = true };
             _btnBrowseExtraExe.Click += OnBrowseExtraExeClick;
             _txtExtraFw = new TextBox
             {
@@ -4843,28 +3977,18 @@ namespace AdobeHostsManager
                 ScrollBars = ScrollBars.Both,
                 WordWrap = false,
                 AcceptsReturn = true,
-                BorderStyle = BorderStyle.FixedSingle,
-                BackColor = TechTheme.BgInput,
-                ForeColor = TechTheme.TextPrimary
+                BorderStyle = BorderStyle.Fixed3D
             };
-            _ruleSubPanels[2].Controls.Add(_lblExtraFwHint);
-            _ruleSubPanels[2].Controls.Add(_btnBrowseExtraExe);
-            _ruleSubPanels[2].Controls.Add(_txtExtraFw);
+            _rtExtraFirewall.Controls.AddRange(new Control[] { _lblExtraFwHint, _btnBrowseExtraExe, _txtExtraFw });
 
-            // SubTab 3: Virtual Rule Browser
-            _txtRuleSearch = new TechInputBox();
-            _txtRuleSearch.InnerTextBox.TextChanged += delegate { FilterRuleBrowser(); };
-            _lblRuleCountInfo = new Label
-            {
-                Text = "规则加载中...",
-                ForeColor = TechTheme.TextSecondary,
-                BackColor = Color.Transparent,
-                TextAlign = ContentAlignment.MiddleRight
-            };
-            _lvRulesBrowser = new TechListView { VirtualMode = true };
+            _lblRuleSearch = new Label { Text = "搜索域名：", TextAlign = ContentAlignment.MiddleLeft };
+            _txtRuleSearch = new TextBox { BorderStyle = BorderStyle.Fixed3D };
+            _txtRuleSearch.TextChanged += delegate { FilterRuleBrowser(); };
+            _lblRuleCountInfo = new Label { Text = "规则加载中...", TextAlign = ContentAlignment.MiddleRight };
+            _lvRulesBrowser = new NativeListView { VirtualMode = true };
             _lvRulesBrowser.Columns.Add("#", 70);
-            _lvRulesBrowser.Columns.Add("拦截域名", 420);
-            _lvRulesBrowser.Columns.Add("映射目标", 160);
+            _lvRulesBrowser.Columns.Add("拦截域名", 440);
+            _lvRulesBrowser.Columns.Add("映射目标", 170);
             _lvRulesBrowser.RetrieveVirtualItem += delegate(object s, RetrieveVirtualItemEventArgs e)
             {
                 if (e.ItemIndex >= 0 && e.ItemIndex < _filteredDomains.Count)
@@ -4876,23 +4000,21 @@ namespace AdobeHostsManager
                     e.Item = lvi;
                 }
             };
-            _ruleSubPanels[3].Controls.Add(_txtRuleSearch);
-            _ruleSubPanels[3].Controls.Add(_lblRuleCountInfo);
-            _ruleSubPanels[3].Controls.Add(_lvRulesBrowser);
+            _rtBrowser.Controls.AddRange(new Control[] { _lblRuleSearch, _txtRuleSearch, _lblRuleCountInfo, _lvRulesBrowser });
 
-            SwitchRuleSubTab(0);
-            page.Resize += delegate { LayoutRulesPage(); };
+            page.Controls.AddRange(new Control[] { _btnSaveRules, _btnExportBundles, _ruleTabs });
+            page.Resize += delegate { LayoutRulesTab(); };
         }
 
-        private void BuildPageDiagnostics(Panel page)
+        private void BuildTabDiagnostics(TabPage page)
         {
-            _btnRunDnsCheck = new TechButton { Text = "执行核心域名 DNS 拦截验证", ButtonStyle = TechButtonStyle.PrimaryCrimson, IconKind = TechIconKind.Radar };
+            _btnRunDnsCheck = new Button { Text = "执行核心域名 DNS 拦截验证", UseVisualStyleBackColor = true };
             _btnRunDnsCheck.Click += OnRunDnsDiagnosticsClick;
 
-            _btnProbeMirrors = new TechButton { Text = "测试全镜像源延迟与版本", ButtonStyle = TechButtonStyle.AccentCyan };
+            _btnProbeMirrors = new Button { Text = "测试全镜像源延迟与版本", UseVisualStyleBackColor = true };
             _btnProbeMirrors.Click += OnProbeMirrorsClick;
 
-            _btnFlushDns = new TechButton { Text = "刷新系统 DNS 缓存", ButtonStyle = TechButtonStyle.Secondary };
+            _btnFlushDns = new Button { Text = "刷新系统 DNS 缓存", UseVisualStyleBackColor = true };
             _btnFlushDns.Click += delegate
             {
                 CoreEngine.FlushDns();
@@ -4902,30 +4024,31 @@ namespace AdobeHostsManager
             _lblHealthSummary = new Label
             {
                 Text = "点击上方按钮可实时检测关键 Adobe 验证域名是否已成功解析为 0.0.0.0，以及各 CDN 镜像连通性。",
-                ForeColor = TechTheme.TextSecondary,
-                BackColor = Color.Transparent
+                ForeColor = SystemColors.GrayText
             };
 
-            _lvDnsResults = new TechListView();
-            _lvDnsResults.Columns.Add("关键验证域名", 220);
-            _lvDnsResults.Columns.Add("Hosts 状态", 110);
-            _lvDnsResults.Columns.Add("当前实际 DNS 解析", 210);
-            _lvDnsResults.Columns.Add("诊断结论", 280);
+            _grpDnsBox = new GroupBox { Text = "核心域名 DNS 拦截验证结果" };
+            _lvDnsResults = new NativeListView();
+            _lvDnsResults.Columns.Add("关键验证域名", 210);
+            _lvDnsResults.Columns.Add("Hosts 状态", 105);
+            _lvDnsResults.Columns.Add("当前实际 DNS 解析", 200);
+            _lvDnsResults.Columns.Add("诊断结论", 260);
+            _grpDnsBox.Controls.Add(_lvDnsResults);
 
-            _lvMirrorResults = new TechListView();
-            _lvMirrorResults.Columns.Add("规则源 / CDN 镜像 URL", 380);
+            _grpMirrorBox = new GroupBox { Text = "规则源与 CDN 镜像测速结果" };
+            _lvMirrorResults = new NativeListView();
+            _lvMirrorResults.Columns.Add("规则源 / CDN 镜像 URL", 360);
             _lvMirrorResults.Columns.Add("延迟", 80);
-            _lvMirrorResults.Columns.Add("规则版本", 150);
-            _lvMirrorResults.Columns.Add("状态", 200);
+            _lvMirrorResults.Columns.Add("规则版本", 145);
+            _lvMirrorResults.Columns.Add("状态", 190);
+            _grpMirrorBox.Controls.Add(_lvMirrorResults);
 
             page.Controls.AddRange(new Control[]
             {
-                _btnRunDnsCheck, _btnProbeMirrors, _btnFlushDns, _lblHealthSummary, _lvDnsResults, _lvMirrorResults
+                _btnRunDnsCheck, _btnProbeMirrors, _btnFlushDns, _lblHealthSummary, _grpDnsBox, _grpMirrorBox
             });
-            page.Resize += delegate { LayoutDiagnosticsPage(); };
+            page.Resize += delegate { LayoutDiagnosticsTab(); };
         }
-
-        private int S(float px) { return _scaler.S(px); }
 
         // ==================== 动态 DPI / 用户缩放与响应式布局 ====================
         private void ApplyScalingAndLayout(bool resizeWindowFromZoom)
@@ -4935,12 +4058,11 @@ namespace AdobeHostsManager
             SuspendLayout();
             try
             {
-                Font fTitle = _scaler.Font(13f, FontStyle.Bold, false);
-                Font fSub = _scaler.Font(7.8f, FontStyle.Bold, true);
+                Font fTitle = _scaler.Font(11.5f, FontStyle.Bold, false);
                 Font fUi = _scaler.Font(9f, FontStyle.Regular, false);
                 Font fUiBold = _scaler.Font(9f, FontStyle.Bold, false);
                 Font fSmall = _scaler.Font(8.2f, FontStyle.Regular, false);
-                Font fCardState = _scaler.Font(11f, FontStyle.Bold, false);
+                Font fState = _scaler.Font(10.5f, FontStyle.Bold, false);
                 Font fMono = _scaler.Font(9f, FontStyle.Regular, true);
 
                 Font = fUi;
@@ -4965,100 +4087,93 @@ namespace AdobeHostsManager
                 }
 
                 // Header
-                _headerPanel.Height = S(68);
-                _headerLogoBox.Bounds = new Rectangle(S(18), S(14), S(38), S(38));
+                _headerPanel.Height = S(50);
+                _picLogo.Bounds = new Rectangle(S(14), S(10), S(28), S(28));
                 _lblTitle.Font = fTitle;
-                _lblTitle.Location = new Point(S(64), S(10));
-                _lblSubtitle.Font = fSub;
-                _lblSubtitle.Location = new Point(S(65), S(36));
-                _lblAuthor.Font = fSmall;
-                _lblZoomLabel.Font = fSmall;
+                _lblTitle.Location = new Point(S(50), S(8));
+                _lnkAuthor.Font = fSmall;
+                _lnkAuthor.Location = new Point(S(51), S(29));
+                _lblZoom.Font = fSmall;
                 _cmbZoom.Font = fSmall;
-                _lblAdminBadge.Font = fSmall;
+                _lblAdminState.Font = fSmall;
                 _btnElevate.Font = fSmall;
                 _btnRefresh.Font = fSmall;
-                LayoutHeaderRightControls();
 
-                // Sidebar
-                _sidebarPanel.Width = S(186);
-                int navY = S(16);
-                int navH = S(42);
-                int navGap = S(6);
-                foreach (NavRailButton nav in _navButtons)
+                _mainTabs.Font = fUi;
+                _statusStrip.Font = fSmall;
+
+                // Dashboard
+                GroupBox[] cards = { _grpHosts, _grpFirewall, _grpServices, _grpProxy };
+                foreach (GroupBox gb in cards)
                 {
-                    nav.Font = fUiBold;
-                    nav.Bounds = new Rectangle(0, navY, _sidebarPanel.Width - 1, navH);
-                    navY += navH + navGap;
+                    gb.Font = fUi;
+                    gb.Margin = new Padding(S(4));
                 }
-                _lblShieldFooter.Font = fSmall;
-                _lblShieldFooter.Bounds = new Rectangle(S(16), _sidebarPanel.Height - S(52), _sidebarPanel.Width - S(24), S(40));
-                _lblShieldFooter.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+                _lblHostsState.Font = fState;
+                _lblFwState.Font = fState;
+                _lblSvcState.Font = fState;
+                _lblProxyState.Font = fState;
+                _lblHostsDetail.Font = fSmall;
+                _lblFwDetail.Font = fSmall;
+                _lblSvcDetail.Font = fSmall;
+                _lblProxyDetail.Font = fSmall;
 
-                // Cards fonts
-                HudCard[] cards = { _cardHosts, _cardFirewall, _cardServices, _cardProxy };
-                foreach (HudCard c in cards)
-                {
-                    c.HeadingFont = fSmall;
-                    c.StateFont = fCardState;
-                    c.DetailFont = fSmall;
-                    c.Margin = new Padding(S(5));
-                }
-
-                // Dashboard buttons & log
                 _btnApply.Font = fUiBold;
-                _btnCheckUpdate.Font = fUiBold;
+                _btnCheckUpdate.Font = fUi;
                 _btnRemove.Font = fUi;
                 _btnRestore.Font = fUi;
-                _lblLogTitle.Font = fSub;
+                _grpLog.Font = fUi;
                 _btnOpenHosts.Font = fSmall;
                 _btnOpenAppData.Font = fSmall;
                 _btnCopyLog.Font = fSmall;
                 _btnClearLog.Font = fSmall;
                 _rtbLog.Font = fMono;
 
-                // Strategy page fonts
-                _lblStrategyHeader.Font = fUiBold;
+                // Strategy
+                _grpStrategy.Font = fUi;
                 _lblFwMode.Font = fUi;
                 _cmbFirewallMode.Font = fUi;
                 _lblProxyMode.Font = fUi;
                 _cmbProxyMode.Font = fUi;
                 _lblHttpProxy.Font = fUi;
-                _txtHttpProxy.InnerTextBox.Font = fMono;
+                _txtHttpProxy.Font = fMono;
                 _btnReadSysProxy.Font = fSmall;
                 _lblV2RayCfg.Font = fUi;
-                _txtV2RayConfig.InnerTextBox.Font = fMono;
+                _txtV2RayConfig.Font = fMono;
                 _btnBrowseV2Ray.Font = fSmall;
-                _togOfflineOnly.Font = fUi;
-                _togAutoDisableAgs.Font = fUi;
-                _lblSourcesHeader.Font = fUiBold;
+                _chkOfflineOnly.Font = fUi;
+                _chkAutoDisableAgs.Font = fUi;
+
+                _grpSources.Font = fUi;
                 _lblSourcesHint.Font = fSmall;
                 _txtCustomSources.Font = fMono;
                 _btnResetSources.Font = fUi;
                 _btnSaveSettings.Font = fUiBold;
-                _lblTaskHeader.Font = fUiBold;
+
+                _grpTask.Font = fUi;
                 _lblTaskStatus.Font = fSmall;
                 _lblTaskFreq.Font = fUi;
                 _cmbTaskFreq.Font = fUi;
                 _lblTaskTime.Font = fUi;
-                _txtTaskTime.InnerTextBox.Font = fMono;
-                _btnCreateTask.Font = fUiBold;
+                _txtTaskTime.Font = fMono;
+                _btnCreateTask.Font = fUi;
                 _btnDeleteTask.Font = fUi;
 
-                // Services page fonts
-                _lblSvcHeader.Font = fUiBold;
+                // Services
+                _grpAgsServices.Font = fUi;
                 _btnDisableAgs.Font = fUiBold;
                 _btnRestoreAgs.Font = fUi;
                 _lvServices.Font = fSmall;
-                _lblProcHeader.Font = fUiBold;
+                _grpAdobeProcs.Font = fUi;
                 _btnKillPopupProcs.Font = fUiBold;
                 _btnKillSelectedProc.Font = fUi;
                 _btnAddProcFirewall.Font = fUi;
                 _lvProcesses.Font = fSmall;
 
-                // Rules page fonts
-                foreach (TechButton b in _ruleSubButtons) b.Font = fUiBold;
+                // Rules
                 _btnSaveRules.Font = fUiBold;
-                _btnExportBundles.Font = fUiBold;
+                _btnExportBundles.Font = fUi;
+                _ruleTabs.Font = fUi;
                 _lblExtraHostsHint.Font = fSmall;
                 _txtExtraHosts.Font = fMono;
                 _lblWhitelistHint.Font = fSmall;
@@ -5066,16 +4181,19 @@ namespace AdobeHostsManager
                 _lblExtraFwHint.Font = fSmall;
                 _btnBrowseExtraExe.Font = fSmall;
                 _txtExtraFw.Font = fMono;
-                _txtRuleSearch.InnerTextBox.Font = fUi;
+                _lblRuleSearch.Font = fUi;
+                _txtRuleSearch.Font = fUi;
                 _lblRuleCountInfo.Font = fSmall;
                 _lvRulesBrowser.Font = fSmall;
 
-                // Diagnostics page fonts
+                // Diagnostics
                 _btnRunDnsCheck.Font = fUiBold;
-                _btnProbeMirrors.Font = fUiBold;
+                _btnProbeMirrors.Font = fUi;
                 _btnFlushDns.Font = fUi;
                 _lblHealthSummary.Font = fSmall;
+                _grpDnsBox.Font = fUi;
                 _lvDnsResults.Font = fSmall;
+                _grpMirrorBox.Font = fUi;
                 _lvMirrorResults.Font = fSmall;
 
                 ScaleListViewColumns();
@@ -5091,11 +4209,11 @@ namespace AdobeHostsManager
         private void ScaleListViewColumns()
         {
             float f = _scaler.EffectiveScale;
-            TechListView[] lvs = { _lvServices, _lvProcesses, _lvRulesBrowser, _lvDnsResults, _lvMirrorResults };
+            NativeListView[] lvs = { _lvServices, _lvProcesses, _lvRulesBrowser, _lvDnsResults, _lvMirrorResults };
             int[][] baseWidths =
             {
-                new[] { 125, 220, 90, 90, 240 },
-                new[] { 65, 165, 110, 80, 320 },
+                new[] { 125, 220, 90, 90, 260 },
+                new[] { 65, 165, 115, 80, 320 },
                 new[] { 70, 440, 170 },
                 new[] { 200, 100, 190, 260 },
                 new[] { 340, 80, 145, 185 }
@@ -5115,261 +4233,215 @@ namespace AdobeHostsManager
         {
             int w = _headerPanel.ClientSize.Width;
             int h = _headerPanel.ClientSize.Height;
-            int pad = S(16);
+            int pad = S(14);
             int gap = S(8);
-
-            int btnH = S(30);
+            int btnH = S(28);
             int topY = (h - btnH) / 2;
 
-            _btnRefresh.Bounds = new Rectangle(w - pad - S(96), topY, S(96), btnH);
+            _btnRefresh.Bounds = new Rectangle(w - pad - S(92), topY, S(92), btnH);
             int cursorX = _btnRefresh.Left - gap;
 
             if (_btnElevate.Visible)
             {
-                _btnElevate.Bounds = new Rectangle(cursorX - S(96), topY, S(96), btnH);
+                _btnElevate.Bounds = new Rectangle(cursorX - S(92), topY, S(92), btnH);
                 cursorX = _btnElevate.Left - gap;
             }
 
-            int badgeH = S(26);
-            _lblAdminBadge.Bounds = new Rectangle(cursorX - S(104), (h - badgeH) / 2, S(104), badgeH);
-            cursorX = _lblAdminBadge.Left - gap * 2;
+            int badgeH = S(24);
+            _lblAdminState.Bounds = new Rectangle(cursorX - S(96), (h - badgeH) / 2, S(96), badgeH);
+            cursorX = _lblAdminState.Left - gap * 2;
 
-            int cmbW = S(78);
-            int cmbH = S(26);
+            int cmbW = S(76);
+            int cmbH = S(24);
             _cmbZoom.Bounds = new Rectangle(cursorX - cmbW, (h - cmbH) / 2, cmbW, cmbH);
             cursorX = _cmbZoom.Left - S(4);
 
-            _lblZoomLabel.Bounds = new Rectangle(cursorX - S(42), (h - badgeH) / 2, S(42), badgeH);
-
-            int authorX = _lblSubtitle.Right + S(18);
-            _lblAuthor.Location = new Point(authorX, S(36));
-            _lblAuthor.Visible = (_lblAuthor.Right + S(10) < _lblZoomLabel.Left);
+            _lblZoom.Bounds = new Rectangle(cursorX - S(64), (h - badgeH) / 2, S(64), badgeH);
         }
 
         private void LayoutAllPages()
         {
             LayoutHeaderRightControls();
-            LayoutDashboardPage();
-            LayoutStrategyPage();
-            LayoutServicesPage();
-            LayoutRulesPage();
-            LayoutDiagnosticsPage();
+            LayoutDashboardTab();
+            LayoutStrategyTab();
+            LayoutServicesTab();
+            LayoutRulesTab();
+            LayoutDiagnosticsTab();
         }
 
-        private void LayoutDashboardPage()
+        private void LayoutDashboardTab()
         {
-            Panel page = _pages[0];
-            int pad = S(16);
-            int w = Math.Max(S(500), page.ClientSize.Width - pad * 2);
+            int pad = S(12);
+            int w = Math.Max(S(500), _tabDashboard.ClientSize.Width - pad * 2);
 
-            _cardsGrid.Bounds = new Rectangle(pad, pad, w, S(126));
+            _cardsGrid.Bounds = new Rectangle(pad, pad, w, S(112));
 
-            int barY = _cardsGrid.Bottom + S(14);
-            int btnH = S(38);
-            int gap = S(10);
-            _btnApply.Bounds = new Rectangle(pad, barY, S(196), btnH);
-            _btnCheckUpdate.Bounds = new Rectangle(_btnApply.Right + gap, barY, S(132), btnH);
-            _btnRemove.Bounds = new Rectangle(_btnCheckUpdate.Right + gap, barY, S(124), btnH);
-            _btnRestore.Bounds = new Rectangle(_btnRemove.Right + gap, barY, S(134), btnH);
+            int barY = _cardsGrid.Bottom + S(10);
+            int btnH = S(32);
+            int gap = S(8);
+            _btnApply.Bounds = new Rectangle(pad, barY, S(176), btnH);
+            _btnCheckUpdate.Bounds = new Rectangle(_btnApply.Right + gap, barY, S(118), btnH);
+            _btnRemove.Bounds = new Rectangle(_btnCheckUpdate.Right + gap, barY, S(118), btnH);
+            _btnRestore.Bounds = new Rectangle(_btnRemove.Right + gap, barY, S(128), btnH);
 
-            int progX = _btnRestore.Right + S(14);
+            int progX = _btnRestore.Right + S(12);
             int progW = Math.Max(S(60), pad + w - progX);
-            _progressBar.Bounds = new Rectangle(progX, barY + S(11), progW, S(16));
+            _progressBar.Bounds = new Rectangle(progX, barY + S(6), progW, S(20));
 
-            int logY = barY + btnH + S(14);
-            int logH = Math.Max(S(210), page.ClientSize.Height - logY - pad);
-            _logSection.Bounds = new Rectangle(pad, logY, w, logH);
+            int logY = barY + btnH + S(10);
+            int logH = Math.Max(S(210), _tabDashboard.ClientSize.Height - logY - pad);
+            _grpLog.Bounds = new Rectangle(pad, logY, w, logH);
 
-            int secPad = S(12);
+            int innerPad = S(12);
+            int btnY = S(22);
             int miniH = S(26);
             int miniGap = S(6);
-            int rightX = w - secPad;
-            _btnClearLog.Bounds = new Rectangle(rightX - S(62), secPad, S(62), miniH);
-            _btnCopyLog.Bounds = new Rectangle(_btnClearLog.Left - miniGap - S(82), secPad, S(82), miniH);
-            _btnOpenAppData.Bounds = new Rectangle(_btnCopyLog.Left - miniGap - S(84), secPad, S(84), miniH);
-            _btnOpenHosts.Bounds = new Rectangle(_btnOpenAppData.Left - miniGap - S(88), secPad, S(88), miniH);
+            int rightX = w - innerPad;
+            _btnClearLog.Bounds = new Rectangle(rightX - S(78), btnY, S(78), miniH);
+            _btnCopyLog.Bounds = new Rectangle(_btnClearLog.Left - miniGap - S(78), btnY, S(78), miniH);
+            _btnOpenAppData.Bounds = new Rectangle(_btnCopyLog.Left - miniGap - S(102), btnY, S(102), miniH);
+            _btnOpenHosts.Bounds = new Rectangle(_btnOpenAppData.Left - miniGap - S(112), btnY, S(112), miniH);
 
-            _lblLogTitle.Bounds = new Rectangle(secPad, secPad, Math.Max(S(120), _btnOpenHosts.Left - secPad - S(8)), miniH);
-
-            int termY = secPad + miniH + S(8);
-            _rtbLog.Bounds = new Rectangle(secPad, termY, w - secPad * 2, Math.Max(S(100), logH - termY - secPad));
+            int rtbY = btnY + miniH + S(8);
+            _rtbLog.Bounds = new Rectangle(innerPad, rtbY, w - innerPad * 2, Math.Max(S(100), logH - rtbY - innerPad));
         }
 
-        private void LayoutStrategyPage()
+        private void LayoutStrategyTab()
         {
-            Panel page = _pages[1];
-            int pad = S(16);
-            int w = Math.Max(S(540), page.ClientSize.Width - pad * 2);
-            int innerPad = S(16);
+            int pad = S(12);
+            int w = Math.Max(S(540), _tabStrategy.ClientSize.Width - pad * 2);
+            int innerPad = S(14);
             int innerW = w - innerPad * 2;
-            int lblW = S(120);
-            int rowH = S(32);
+            int lblW = S(118);
+            int rowH = S(26);
 
-            // Card 1: Strategy
-            int card1H = S(246);
-            _strategyCard.Bounds = new Rectangle(pad, pad, w, card1H);
-            _lblStrategyHeader.Bounds = new Rectangle(innerPad, S(12), innerW, S(24));
-
+            // Group 1: Strategy
+            int g1H = S(214);
+            _grpStrategy.Bounds = new Rectangle(pad, pad, w, g1H);
             int col2X = innerPad + innerW / 2 + S(10);
             int halfFieldW = Math.Max(S(120), innerW / 2 - lblW - S(16));
 
-            int y1 = S(46);
-            _lblFwMode.Bounds = new Rectangle(innerPad, y1 + S(4), lblW, S(22));
+            int y1 = S(26);
+            _lblFwMode.Bounds = new Rectangle(innerPad, y1, lblW, rowH);
             _cmbFirewallMode.Bounds = new Rectangle(innerPad + lblW, y1, halfFieldW, rowH);
-            _lblProxyMode.Bounds = new Rectangle(col2X, y1 + S(4), lblW, S(22));
+            _lblProxyMode.Bounds = new Rectangle(col2X, y1, lblW, rowH);
             _cmbProxyMode.Bounds = new Rectangle(col2X + lblW, y1, Math.Max(S(120), innerPad + innerW - (col2X + lblW)), rowH);
 
-            int y2 = y1 + S(42);
+            int y2 = y1 + S(36);
             int readProxyW = S(112);
-            _lblHttpProxy.Bounds = new Rectangle(innerPad, y2 + S(4), lblW, S(22));
-            _btnReadSysProxy.Bounds = new Rectangle(innerPad + innerW - readProxyW, y2, readProxyW, S(28));
-            _txtHttpProxy.Bounds = new Rectangle(innerPad + lblW, y2, Math.Max(S(120), _btnReadSysProxy.Left - (innerPad + lblW) - S(8)), S(28));
+            _lblHttpProxy.Bounds = new Rectangle(innerPad, y2, lblW, rowH);
+            _btnReadSysProxy.Bounds = new Rectangle(innerPad + innerW - readProxyW, y2, readProxyW, rowH);
+            _txtHttpProxy.Bounds = new Rectangle(innerPad + lblW, y2 + S(1), Math.Max(S(120), _btnReadSysProxy.Left - (innerPad + lblW) - S(8)), rowH);
 
-            int y3 = y2 + S(40);
-            int browseW = S(86);
-            _lblV2RayCfg.Bounds = new Rectangle(innerPad, y3 + S(4), lblW, S(22));
-            _btnBrowseV2Ray.Bounds = new Rectangle(innerPad + innerW - browseW, y3, browseW, S(28));
-            _txtV2RayConfig.Bounds = new Rectangle(innerPad + lblW, y3, Math.Max(S(120), _btnBrowseV2Ray.Left - (innerPad + lblW) - S(8)), S(28));
+            int y3 = y2 + S(36);
+            int browseW = S(84);
+            _lblV2RayCfg.Bounds = new Rectangle(innerPad, y3, lblW, rowH);
+            _btnBrowseV2Ray.Bounds = new Rectangle(innerPad + innerW - browseW, y3, browseW, rowH);
+            _txtV2RayConfig.Bounds = new Rectangle(innerPad + lblW, y3 + S(1), Math.Max(S(120), _btnBrowseV2Ray.Left - (innerPad + lblW) - S(8)), rowH);
 
-            int y4 = y3 + S(40);
-            _togOfflineOnly.Bounds = new Rectangle(innerPad, y4, innerW, S(28));
-            _togAutoDisableAgs.Bounds = new Rectangle(innerPad, y4 + S(32), innerW, S(28));
+            int y4 = y3 + S(36);
+            _chkOfflineOnly.Bounds = new Rectangle(innerPad, y4, innerW, S(24));
+            _chkAutoDisableAgs.Bounds = new Rectangle(innerPad, y4 + S(28), innerW, S(24));
 
-            // Card 2: Sources
-            int card2H = S(184);
-            _sourcesCard.Bounds = new Rectangle(pad, _strategyCard.Bottom + S(12), w, card2H);
-            _lblSourcesHeader.Bounds = new Rectangle(innerPad, S(12), innerW, S(22));
-            _lblSourcesHint.Bounds = new Rectangle(innerPad, S(36), innerW, S(20));
-            _txtCustomSources.Bounds = new Rectangle(innerPad, S(60), innerW, S(76));
-            _btnResetSources.Bounds = new Rectangle(innerPad, S(144), S(124), S(30));
-            _btnSaveSettings.Bounds = new Rectangle(innerPad + innerW - S(156), S(144), S(156), S(30));
+            // Group 2: Sources
+            int g2H = S(172);
+            _grpSources.Bounds = new Rectangle(pad, _grpStrategy.Bottom + S(10), w, g2H);
+            _lblSourcesHint.Bounds = new Rectangle(innerPad, S(22), innerW, S(20));
+            _txtCustomSources.Bounds = new Rectangle(innerPad, S(46), innerW, S(78));
+            _btnResetSources.Bounds = new Rectangle(innerPad, S(132), S(116), S(28));
+            _btnSaveSettings.Bounds = new Rectangle(innerPad + innerW - S(148), S(132), S(148), S(28));
 
-            // Card 3: Scheduled Task
-            int card3H = S(128);
-            _taskCard.Bounds = new Rectangle(pad, _sourcesCard.Bottom + S(12), w, card3H);
-            _lblTaskHeader.Bounds = new Rectangle(innerPad, S(12), innerW / 2, S(22));
-            _lblTaskStatus.Bounds = new Rectangle(innerPad + innerW / 2, S(12), innerW / 2, S(22));
-            _lblTaskStatus.TextAlign = ContentAlignment.MiddleRight;
+            // Group 3: Task Scheduler
+            int g3H = S(108);
+            _grpTask.Bounds = new Rectangle(pad, _grpSources.Bottom + S(10), w, g3H);
+            _lblTaskStatus.Bounds = new Rectangle(innerPad, S(22), innerW, S(20));
+            int ty = S(52);
+            _lblTaskFreq.Bounds = new Rectangle(innerPad, ty, S(78), rowH);
+            _cmbTaskFreq.Bounds = new Rectangle(innerPad + S(80), ty, S(182), rowH);
+            _lblTaskTime.Bounds = new Rectangle(_cmbTaskFreq.Right + S(14), ty, S(76), rowH);
+            _txtTaskTime.Bounds = new Rectangle(_lblTaskTime.Right + S(4), ty + S(1), S(74), rowH);
 
-            int ty = S(46);
-            _lblTaskFreq.Bounds = new Rectangle(innerPad, ty + S(4), S(80), S(22));
-            _cmbTaskFreq.Bounds = new Rectangle(innerPad + S(84), ty, S(186), rowH);
-            _lblTaskTime.Bounds = new Rectangle(_cmbTaskFreq.Right + S(16), ty + S(4), S(76), S(22));
-            _txtTaskTime.Bounds = new Rectangle(_lblTaskTime.Right + S(4), ty, S(76), S(28));
-
-            _btnDeleteTask.Bounds = new Rectangle(innerPad + innerW - S(116), ty, S(116), S(30));
-            _btnCreateTask.Bounds = new Rectangle(_btnDeleteTask.Left - S(8) - S(156), ty, S(156), S(30));
+            _btnDeleteTask.Bounds = new Rectangle(innerPad + innerW - S(112), ty, S(112), S(28));
+            _btnCreateTask.Bounds = new Rectangle(_btnDeleteTask.Left - S(8) - S(148), ty, S(148), S(28));
         }
 
-        private void LayoutServicesPage()
+        private void LayoutServicesTab()
         {
-            Panel page = _pages[2];
-            int pad = S(16);
-            int w = Math.Max(S(540), page.ClientSize.Width - pad * 2);
-            int innerPad = S(14);
+            int pad = S(12);
+            int w = Math.Max(S(540), _tabServices.ClientSize.Width - pad * 2);
+            int innerPad = S(12);
             int innerW = w - innerPad * 2;
 
-            int svcCardH = S(220);
-            _servicesCard.Bounds = new Rectangle(pad, pad, w, svcCardH);
-            _btnRestoreAgs.Bounds = new Rectangle(innerPad + innerW - S(140), S(10), S(140), S(30));
-            _btnDisableAgs.Bounds = new Rectangle(_btnRestoreAgs.Left - S(8) - S(238), S(10), S(238), S(30));
-            _lblSvcHeader.Bounds = new Rectangle(innerPad, S(14), Math.Max(S(140), _btnDisableAgs.Left - innerPad - S(8)), S(24));
-            _lvServices.Bounds = new Rectangle(innerPad, S(48), innerW, svcCardH - S(62));
+            int g1H = S(200);
+            _grpAgsServices.Bounds = new Rectangle(pad, pad, w, g1H);
+            _btnDisableAgs.Bounds = new Rectangle(innerPad, S(24), S(246), S(28));
+            _btnRestoreAgs.Bounds = new Rectangle(_btnDisableAgs.Right + S(8), S(24), S(144), S(28));
+            _lvServices.Bounds = new Rectangle(innerPad, S(60), innerW, g1H - S(72));
 
-            int procY = _servicesCard.Bottom + S(12);
-            int procH = Math.Max(S(240), page.ClientSize.Height - procY - pad);
-            _procsCard.Bounds = new Rectangle(pad, procY, w, procH);
-            _btnAddProcFirewall.Bounds = new Rectangle(innerPad + innerW - S(172), S(10), S(172), S(30));
-            _btnKillSelectedProc.Bounds = new Rectangle(_btnAddProcFirewall.Left - S(8) - S(112), S(10), S(112), S(30));
-            _btnKillPopupProcs.Bounds = new Rectangle(_btnKillSelectedProc.Left - S(8) - S(164), S(10), S(164), S(30));
-            _lblProcHeader.Bounds = new Rectangle(innerPad, S(14), Math.Max(S(120), _btnKillPopupProcs.Left - innerPad - S(8)), S(24));
-            _lvProcesses.Bounds = new Rectangle(innerPad, S(48), innerW, procH - S(62));
+            int g2Y = _grpAgsServices.Bottom + S(10);
+            int g2H = Math.Max(S(240), _tabServices.ClientSize.Height - g2Y - pad);
+            _grpAdobeProcs.Bounds = new Rectangle(pad, g2Y, w, g2H);
+            _btnKillPopupProcs.Bounds = new Rectangle(innerPad, S(24), S(172), S(28));
+            _btnKillSelectedProc.Bounds = new Rectangle(_btnKillPopupProcs.Right + S(8), S(24), S(116), S(28));
+            _btnAddProcFirewall.Bounds = new Rectangle(_btnKillSelectedProc.Right + S(8), S(24), S(176), S(28));
+            _lvProcesses.Bounds = new Rectangle(innerPad, S(60), innerW, g2H - S(72));
         }
 
-        private void LayoutRulesPage()
+        private void LayoutRulesTab()
         {
-            Panel page = _pages[3];
-            int pad = S(16);
-            int w = Math.Max(S(540), page.ClientSize.Width - pad * 2);
+            int pad = S(12);
+            int w = Math.Max(S(540), _tabRules.ClientSize.Width - pad * 2);
+            int btnH = S(28);
 
-            int tabX = pad;
-            int tabH = S(32);
-            int[] tabWidths = { S(116), S(104), S(130), S(148) };
-            for (int i = 0; i < 4; i++)
-            {
-                _ruleSubButtons[i].Bounds = new Rectangle(tabX, pad, tabWidths[i], tabH);
-                tabX += tabWidths[i] + S(6);
-            }
+            _btnSaveRules.Bounds = new Rectangle(pad, pad, S(124), btnH);
+            _btnExportBundles.Bounds = new Rectangle(_btnSaveRules.Right + S(8), pad, S(136), btnH);
 
-            _btnExportBundles.Bounds = new Rectangle(pad + w - S(132), pad, S(132), tabH);
-            _btnSaveRules.Bounds = new Rectangle(_btnExportBundles.Left - S(8) - S(118), pad, S(118), tabH);
+            int tabY = _btnSaveRules.Bottom + S(8);
+            int tabH = Math.Max(S(300), _tabRules.ClientSize.Height - tabY - pad);
+            _ruleTabs.Bounds = new Rectangle(pad, tabY, w, tabH);
 
-            int bodyY = pad + tabH + S(12);
-            int bodyH = Math.Max(S(280), page.ClientSize.Height - bodyY - pad);
-            int innerPad = S(14);
-            int innerW = w - innerPad * 2;
+            int innerPad = S(10);
+            int pw = Math.Max(S(480), _rtExtraHosts.ClientSize.Width - innerPad * 2);
+            int ph = Math.Max(S(220), _rtExtraHosts.ClientSize.Height - innerPad * 2);
 
-            for (int i = 0; i < 4; i++)
-            {
-                _ruleSubPanels[i].Bounds = new Rectangle(pad, bodyY, w, bodyH);
-            }
+            _lblExtraHostsHint.Bounds = new Rectangle(innerPad, innerPad, pw, S(22));
+            _txtExtraHosts.Bounds = new Rectangle(innerPad, S(36), pw, ph - S(30));
 
-            _lblExtraHostsHint.Bounds = new Rectangle(innerPad, innerPad, innerW, S(24));
-            _txtExtraHosts.Bounds = new Rectangle(innerPad, S(44), innerW, bodyH - S(58));
+            _lblWhitelistHint.Bounds = new Rectangle(innerPad, innerPad, pw, S(22));
+            _txtWhitelist.Bounds = new Rectangle(innerPad, S(36), pw, ph - S(30));
 
-            _lblWhitelistHint.Bounds = new Rectangle(innerPad, innerPad, innerW, S(24));
-            _txtWhitelist.Bounds = new Rectangle(innerPad, S(44), innerW, bodyH - S(58));
+            _btnBrowseExtraExe.Bounds = new Rectangle(innerPad + pw - S(132), innerPad - S(2), S(132), S(26));
+            _lblExtraFwHint.Bounds = new Rectangle(innerPad, innerPad, Math.Max(S(140), _btnBrowseExtraExe.Left - innerPad - S(8)), S(22));
+            _txtExtraFw.Bounds = new Rectangle(innerPad, S(36), pw, ph - S(30));
 
-            _btnBrowseExtraExe.Bounds = new Rectangle(innerPad + innerW - S(136), S(10), S(136), S(28));
-            _lblExtraFwHint.Bounds = new Rectangle(innerPad, S(14), Math.Max(S(140), _btnBrowseExtraExe.Left - innerPad - S(8)), S(24));
-            _txtExtraFw.Bounds = new Rectangle(innerPad, S(46), innerW, bodyH - S(60));
-
-            _lblRuleCountInfo.Bounds = new Rectangle(innerPad + innerW - S(220), S(12), S(220), S(28));
-            _txtRuleSearch.Bounds = new Rectangle(innerPad, S(12), Math.Max(S(180), _lblRuleCountInfo.Left - innerPad - S(12)), S(28));
-            _lvRulesBrowser.Bounds = new Rectangle(innerPad, S(48), innerW, bodyH - S(62));
+            _lblRuleSearch.Bounds = new Rectangle(innerPad, innerPad, S(76), S(24));
+            _lblRuleCountInfo.Bounds = new Rectangle(innerPad + pw - S(220), innerPad, S(220), S(24));
+            _txtRuleSearch.Bounds = new Rectangle(_lblRuleSearch.Right + S(4), innerPad, Math.Max(S(180), _lblRuleCountInfo.Left - _lblRuleSearch.Right - S(12)), S(24));
+            _lvRulesBrowser.Bounds = new Rectangle(innerPad, S(42), pw, ph - S(36));
         }
 
-        private void LayoutDiagnosticsPage()
+        private void LayoutDiagnosticsTab()
         {
-            Panel page = _pages[4];
-            int pad = S(16);
-            int w = Math.Max(S(540), page.ClientSize.Width - pad * 2);
+            int pad = S(12);
+            int w = Math.Max(S(540), _tabDiagnostics.ClientSize.Width - pad * 2);
+            int btnH = S(30);
 
-            _btnRunDnsCheck.Bounds = new Rectangle(pad, pad, S(204), S(36));
-            _btnProbeMirrors.Bounds = new Rectangle(_btnRunDnsCheck.Right + S(10), pad, S(186), S(36));
-            _btnFlushDns.Bounds = new Rectangle(_btnProbeMirrors.Right + S(10), pad, S(148), S(36));
+            _btnRunDnsCheck.Bounds = new Rectangle(pad, pad, S(196), btnH);
+            _btnProbeMirrors.Bounds = new Rectangle(_btnRunDnsCheck.Right + S(8), pad, S(178), btnH);
+            _btnFlushDns.Bounds = new Rectangle(_btnProbeMirrors.Right + S(8), pad, S(142), btnH);
 
-            _lblHealthSummary.Bounds = new Rectangle(pad, _btnRunDnsCheck.Bottom + S(10), w, S(24));
+            _lblHealthSummary.Bounds = new Rectangle(pad, _btnRunDnsCheck.Bottom + S(8), w, S(22));
 
-            int availH = Math.Max(S(300), page.ClientSize.Height - _lblHealthSummary.Bottom - pad * 2);
-            int dnsH = availH / 2;
-            _lvDnsResults.Bounds = new Rectangle(pad, _lblHealthSummary.Bottom + S(8), w, dnsH);
-            _lvMirrorResults.Bounds = new Rectangle(pad, _lvDnsResults.Bottom + S(12), w, Math.Max(S(140), availH - dnsH - S(12)));
-        }
+            int availH = Math.Max(S(300), _tabDiagnostics.ClientSize.Height - _lblHealthSummary.Bottom - pad * 2);
+            int g1H = availH / 2;
+            int innerPad = S(12);
 
-        private void SwitchPage(int index)
-        {
-            _activePageIndex = index;
-            for (int i = 0; i < _pages.Length; i++)
-            {
-                _pages[i].Visible = (i == index);
-                _navButtons[i].IsActive = (i == index);
-            }
-            LayoutAllPages();
-        }
+            _grpDnsBox.Bounds = new Rectangle(pad, _lblHealthSummary.Bottom + S(6), w, g1H);
+            _lvDnsResults.Bounds = new Rectangle(innerPad, S(24), w - innerPad * 2, Math.Max(S(80), g1H - S(36)));
 
-        private void SwitchRuleSubTab(int idx)
-        {
-            _activeRuleSubTab = idx;
-            for (int i = 0; i < 4; i++)
-            {
-                _ruleSubPanels[i].Visible = (i == idx);
-                _ruleSubButtons[i].ButtonStyle = (i == idx) ? TechButtonStyle.AccentCyan : TechButtonStyle.Secondary;
-            }
-            if (idx == 3 && _allCachedDomains.Count == 0)
-            {
-                LoadRulesIntoBrowserAsync();
-            }
+            int g2H = Math.Max(S(140), availH - g1H - S(8));
+            _grpMirrorBox.Bounds = new Rectangle(pad, _grpDnsBox.Bottom + S(8), w, g2H);
+            _lvMirrorResults.Bounds = new Rectangle(innerPad, S(24), w - innerPad * 2, Math.Max(S(80), g2H - S(36)));
         }
 
         // ==================== 配置同步与窗体事件 ====================
@@ -5385,10 +4457,10 @@ namespace AdobeHostsManager
             else if (string.Equals(_settings.ProxyMode, "None", StringComparison.OrdinalIgnoreCase)) _cmbProxyMode.SelectedIndex = 4;
             else _cmbProxyMode.SelectedIndex = 0;
 
-            _txtHttpProxy.InnerTextBox.Text = _settings.HttpProxy ?? "";
-            _txtV2RayConfig.InnerTextBox.Text = _settings.ProxyConfigPath ?? "";
-            _togOfflineOnly.Checked = _settings.OfflineOnly;
-            _togAutoDisableAgs.Checked = _settings.AutoDisableAgs;
+            _txtHttpProxy.Text = _settings.HttpProxy ?? "";
+            _txtV2RayConfig.Text = _settings.ProxyConfigPath ?? "";
+            _chkOfflineOnly.Checked = _settings.OfflineOnly;
+            _chkAutoDisableAgs.Checked = _settings.AutoDisableAgs;
 
             if (_settings.CustomSourceUrls != null && _settings.CustomSourceUrls.Count > 0)
             {
@@ -5461,7 +4533,7 @@ namespace AdobeHostsManager
             if (e.Control && (e.KeyCode == Keys.Oemplus || e.KeyCode == Keys.Add))
             {
                 int idx = Math.Min(_cmbZoom.Items.Count - 1, _cmbZoom.SelectedIndex + 1);
-                if (idx == 0) idx = 3; // 从自动跳到 115%
+                if (idx == 0) idx = 3;
                 _cmbZoom.SelectedIndex = idx;
                 e.Handled = true;
             }
@@ -5482,9 +4554,9 @@ namespace AdobeHostsManager
         {
             try
             {
-                NativeMethods.SendMessage(_txtHttpProxy.InnerTextBox.Handle, NativeMethods.EM_SETCUEBANNER, IntPtr.Zero, "可选，如 http://127.0.0.1:7890");
-                NativeMethods.SendMessage(_txtV2RayConfig.InnerTextBox.Handle, NativeMethods.EM_SETCUEBANNER, IntPtr.Zero, "可选：指定 V2Ray/Xray 的 config.json 路径");
-                NativeMethods.SendMessage(_txtRuleSearch.InnerTextBox.Handle, NativeMethods.EM_SETCUEBANNER, IntPtr.Zero, "输入关键词实时检索已拦截/缓存域名...");
+                NativeMethods.SendMessage(_txtHttpProxy.Handle, NativeMethods.EM_SETCUEBANNER, IntPtr.Zero, "可选，如 http://127.0.0.1:7890");
+                NativeMethods.SendMessage(_txtV2RayConfig.Handle, NativeMethods.EM_SETCUEBANNER, IntPtr.Zero, "可选：指定 V2Ray/Xray 的 config.json 路径");
+                NativeMethods.SendMessage(_txtRuleSearch.Handle, NativeMethods.EM_SETCUEBANNER, IntPtr.Zero, "输入关键词实时检索已拦截/缓存域名...");
             }
             catch { }
 
@@ -5524,10 +4596,10 @@ namespace AdobeHostsManager
                 default: opts.ProxyMode = "Auto"; break;
             }
 
-            opts.Proxy = _txtHttpProxy.InnerTextBox.Text.Trim();
-            opts.OfflineOnly = _togOfflineOnly.Checked;
-            opts.DisableAgs = _togAutoDisableAgs.Checked;
-            opts.ProxyConfigPath = _txtV2RayConfig.InnerTextBox.Text.Trim();
+            opts.Proxy = _txtHttpProxy.Text.Trim();
+            opts.OfflineOnly = _chkOfflineOnly.Checked;
+            opts.DisableAgs = _chkAutoDisableAgs.Checked;
+            opts.ProxyConfigPath = _txtV2RayConfig.Text.Trim();
 
             List<string> urls = new List<string>();
             foreach (string raw in _txtCustomSources.Text.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries))
@@ -5561,9 +4633,7 @@ namespace AdobeHostsManager
             _btnDeleteTask.Enabled = !busy && isAdmin;
             _btnRunDnsCheck.Enabled = !busy;
             _btnProbeMirrors.Enabled = !busy;
-
             _progressBar.Visible = busy;
-            _progressBar.IsActive = busy;
         }
 
         private void AppendLog(string message, LogLevel level)
@@ -5579,17 +4649,17 @@ namespace AdobeHostsManager
             string tag;
             switch (level)
             {
-                case LogLevel.Success: color = Color.FromArgb(52, 211, 153); tag = "[OK]   "; break;
-                case LogLevel.Info: color = TechTheme.AccentCyanBright; tag = "[INFO] "; break;
-                case LogLevel.Warning: color = Color.FromArgb(251, 191, 36); tag = "[WARN] "; break;
-                case LogLevel.Error: color = Color.FromArgb(248, 113, 113); tag = "[ERR]  "; break;
-                default: color = TechTheme.TextSecondary; tag = "[SYS]  "; break;
+                case LogLevel.Success: color = Color.FromArgb(16, 124, 16); tag = "[成功] "; break;
+                case LogLevel.Info: color = Color.FromArgb(0, 102, 204); tag = "[信息] "; break;
+                case LogLevel.Warning: color = Color.FromArgb(180, 100, 0); tag = "[警告] "; break;
+                case LogLevel.Error: color = Color.FromArgb(196, 43, 28); tag = "[错误] "; break;
+                default: color = SystemColors.GrayText; tag = "[系统] "; break;
             }
 
             string stamp = DateTime.Now.ToString("HH:mm:ss ");
             _rtbLog.SelectionStart = _rtbLog.TextLength;
             _rtbLog.SelectionLength = 0;
-            _rtbLog.SelectionColor = TechTheme.TextMuted;
+            _rtbLog.SelectionColor = SystemColors.GrayText;
             _rtbLog.AppendText(stamp);
 
             _rtbLog.SelectionStart = _rtbLog.TextLength;
@@ -5603,7 +4673,7 @@ namespace AdobeHostsManager
         private void RefreshStatusAsync()
         {
             if (_isBusy) return;
-            string proxyCfgPath = _txtV2RayConfig.InnerTextBox.Text.Trim();
+            string proxyCfgPath = _txtV2RayConfig.Text.Trim();
             _btnRefresh.Enabled = false;
 
             ThreadPool.QueueUserWorkItem(delegate
@@ -5624,58 +4694,54 @@ namespace AdobeHostsManager
 
             if (snap.IsAdmin)
             {
-                _lblAdminBadge.Text = "ADMIN ROOT";
-                _lblAdminBadge.BackColor = Color.FromArgb(16, 130, 92);
+                _lblAdminState.Text = "管理员权限";
+                _lblAdminState.BackColor = Color.FromArgb(230, 244, 234);
+                _lblAdminState.ForeColor = Color.FromArgb(16, 124, 16);
                 _btnElevate.Visible = false;
             }
             else
             {
-                _lblAdminBadge.Text = "只读模式";
-                _lblAdminBadge.BackColor = Color.FromArgb(180, 83, 9);
+                _lblAdminState.Text = "只读模式";
+                _lblAdminState.BackColor = Color.FromArgb(255, 244, 229);
+                _lblAdminState.ForeColor = Color.FromArgb(180, 83, 9);
                 _btnElevate.Visible = true;
             }
             LayoutHeaderRightControls();
 
-            // Card 1: Hosts
+            // 卡片 1: Hosts
             if (snap.Hosts.Enabled)
             {
-                _cardHosts.StateText = string.Format("已启用 ({0} 条)", snap.Hosts.ActiveRuleCount);
-                _cardHosts.StateColor = TechTheme.AccentEmerald;
-                _cardHosts.AccentColor = TechTheme.AccentEmerald;
+                _lblHostsState.Text = string.Format("已启用 ({0} 条)", snap.Hosts.ActiveRuleCount);
+                _lblHostsState.ForeColor = Color.FromArgb(16, 124, 16);
             }
             else
             {
-                _cardHosts.StateText = "未启用拦截";
-                _cardHosts.StateColor = TechTheme.AccentAmber;
-                _cardHosts.AccentColor = TechTheme.AccentAmber;
+                _lblHostsState.Text = "未启用拦截";
+                _lblHostsState.ForeColor = Color.FromArgb(180, 83, 9);
             }
             string revText = !string.IsNullOrEmpty(snap.Hosts.InstalledRevision)
-                ? "版本: " + snap.Hosts.InstalledRevision
-                : (snap.LocalOffline != null ? "缓存: " + snap.LocalOffline.Revision : "尚无离线缓存");
-            string backupText = snap.Hosts.HasBackup ? "初始备份: 已保留" : "初始备份: 尚无";
-            _cardHosts.DetailText = revText + "\r\n" + backupText;
-            _cardHosts.Invalidate();
+                ? "版本：" + snap.Hosts.InstalledRevision
+                : (snap.LocalOffline != null ? "缓存：" + snap.LocalOffline.Revision : "尚无离线缓存");
+            string backupText = snap.Hosts.HasBackup ? "初始备份：已保留" : "初始备份：尚无";
+            _lblHostsDetail.Text = revText + "\r\n" + backupText;
 
-            // Card 2: Firewall
+            // 卡片 2: Firewall
             if (snap.Firewall.IsFullyEnabled)
             {
-                _cardFirewall.StateText = "防火墙已开启";
-                _cardFirewall.StateColor = TechTheme.AccentEmerald;
-                _cardFirewall.AccentColor = TechTheme.AccentEmerald;
+                _lblFwState.Text = "防火墙已开启";
+                _lblFwState.ForeColor = Color.FromArgb(16, 124, 16);
             }
             else
             {
-                _cardFirewall.StateText = "未完全开启";
-                _cardFirewall.StateColor = TechTheme.AccentAmber;
-                _cardFirewall.AccentColor = TechTheme.AccentAmber;
+                _lblFwState.Text = "未完全开启";
+                _lblFwState.ForeColor = Color.FromArgb(180, 83, 9);
             }
             string fwRuleText = snap.Firewall.Scan.HasAnyExistingOrSimilar
                 ? string.Format("受管 {0} 条 / 外部 {1} 条", snap.Firewall.Scan.ManagedRuleNames.Count, snap.Firewall.Scan.SimilarExternalRules.Count)
                 : "尚无 Adobe 拦截规则";
-            _cardFirewall.DetailText = string.Format("服务: {0}\r\n{1}", snap.Firewall.ServiceRunning ? "MpsSvc 运行中" : "已停止", fwRuleText);
-            _cardFirewall.Invalidate();
+            _lblFwDetail.Text = string.Format("服务：{0}\r\n{1}", snap.Firewall.ServiceRunning ? "MpsSvc 运行中" : "已停止", fwRuleText);
 
-            // Card 3: Services & Processes
+            // 卡片 3: Services & Processes
             int runningPopupProcs = 0;
             foreach (AdobeProcessInfo p in snap.Processes)
             {
@@ -5688,43 +4754,37 @@ namespace AdobeHostsManager
             }
             if (activeAgsSvc == 0 && runningPopupProcs == 0)
             {
-                _cardServices.StateText = "无弹窗验证活动";
-                _cardServices.StateColor = TechTheme.AccentEmerald;
-                _cardServices.AccentColor = TechTheme.AccentEmerald;
+                _lblSvcState.Text = "无弹窗验证活动";
+                _lblSvcState.ForeColor = Color.FromArgb(16, 124, 16);
             }
             else
             {
-                _cardServices.StateText = string.Format("检测到 {0} 服务 / {1} 进程", activeAgsSvc, runningPopupProcs);
-                _cardServices.StateColor = TechTheme.AccentAmber;
-                _cardServices.AccentColor = TechTheme.AccentAmber;
+                _lblSvcState.Text = string.Format("检测到 {0} 服务 / {1} 进程", activeAgsSvc, runningPopupProcs);
+                _lblSvcState.ForeColor = Color.FromArgb(180, 83, 9);
             }
-            _cardServices.DetailText = string.Format("Adobe 总进程: {0} 个\r\n可在「服务与进程」中管控", snap.Processes.Count);
-            _cardServices.Invalidate();
+            _lblSvcDetail.Text = string.Format("Adobe 总进程：{0} 个\r\n可在「服务与进程管控」中处理", snap.Processes.Count);
 
-            // Card 4: Proxy
+            // 卡片 4: Proxy
             if (snap.Proxy.DetectedClientNames.Count > 0)
             {
-                _cardProxy.StateText = string.Join(" / ", snap.Proxy.DetectedClientNames.ToArray());
-                _cardProxy.StateColor = TechTheme.AccentCyanBright;
-                _cardProxy.AccentColor = TechTheme.AccentCyan;
-                _cardProxy.DetailText = string.Format("规则注入目录: {0} 个\r\n支持 Clash / V2Ray / SingBox", snap.Proxy.InjectedCount);
+                _lblProxyState.Text = string.Join(" / ", snap.Proxy.DetectedClientNames.ToArray());
+                _lblProxyState.ForeColor = Color.FromArgb(0, 102, 204);
+                _lblProxyDetail.Text = string.Format("规则注入目录：{0} 个\r\n支持 Clash / V2Ray / SingBox", snap.Proxy.InjectedCount);
             }
             else
             {
-                _cardProxy.StateText = "未检测到代理";
-                _cardProxy.StateColor = TechTheme.TextSecondary;
-                _cardProxy.AccentColor = TechTheme.AccentViolet;
-                _cardProxy.DetailText = "仅维护 hosts 与防火墙\r\n可手动指定代理规则联动";
+                _lblProxyState.Text = "未检测到代理";
+                _lblProxyState.ForeColor = SystemColors.GrayText;
+                _lblProxyDetail.Text = "仅维护 hosts 与防火墙\r\n可手动指定代理规则联动";
             }
-            _cardProxy.Invalidate();
 
-            // Sidebar footer & Task status
-            _lblShieldFooter.Text = (snap.Hosts.Enabled ? "● 防护已激活" : "○ 防护未启用") + "\r\nCtrl + (+/-) 缩放";
-            _lblShieldFooter.ForeColor = snap.Hosts.Enabled ? TechTheme.AccentEmerald : TechTheme.TextMuted;
+            _sslProtection.Text = snap.Hosts.Enabled
+                ? string.Format("防护状态：已启用（{0} 条规则，版本 {1}）", snap.Hosts.ActiveRuleCount, snap.Hosts.InstalledRevision)
+                : "防护状态：未启用";
 
             _lblTaskStatus.Text = snap.AutoTask.Exists
-                ? string.Format("自动任务：{0}（{1}，下次 {2}）", snap.AutoTask.Status, snap.AutoTask.ScheduleType, snap.AutoTask.NextRunTime)
-                : "自动任务：尚未创建";
+                ? string.Format("当前计划任务：{0}（{1}，下次运行 {2}）", snap.AutoTask.Status, snap.AutoTask.ScheduleType, snap.AutoTask.NextRunTime)
+                : "当前计划任务：尚未创建";
 
             // Services ListView
             _lvServices.BeginUpdate();
@@ -5735,7 +4795,9 @@ namespace AdobeHostsManager
                 item.UseItemStyleForSubItems = false;
                 item.SubItems.Add(s.DisplayName);
                 ListViewItem.ListViewSubItem stSub = item.SubItems.Add(s.StateText);
-                stSub.ForeColor = s.IsRunning ? TechTheme.AccentAmber : (s.Installed ? TechTheme.AccentEmerald : TechTheme.TextMuted);
+                stSub.ForeColor = s.IsRunning
+                    ? Color.FromArgb(180, 83, 9)
+                    : (s.Installed ? Color.FromArgb(16, 124, 16) : SystemColors.GrayText);
                 item.SubItems.Add(s.StartMode);
                 item.SubItems.Add(s.BinaryPath);
                 _lvServices.Items.Add(item);
@@ -5752,7 +4814,7 @@ namespace AdobeHostsManager
                 item.UseItemStyleForSubItems = false;
                 item.SubItems.Add(p.ProcessName + ".exe");
                 ListViewItem.ListViewSubItem typeSub = item.SubItems.Add(p.IsPopupOrGenuine ? "弹窗/正版验证" : "Adobe 组件");
-                typeSub.ForeColor = p.IsPopupOrGenuine ? TechTheme.AccentCrimsonHover : TechTheme.TextSecondary;
+                typeSub.ForeColor = p.IsPopupOrGenuine ? Color.FromArgb(196, 43, 28) : SystemColors.ControlText;
                 item.SubItems.Add(p.MemoryMb.ToString("0.0") + " MB");
                 item.SubItems.Add(string.IsNullOrEmpty(p.ExecutablePath) ? "(路径受权限保护)" : p.ExecutablePath);
                 _lvProcesses.Items.Add(item);
@@ -5794,7 +4856,7 @@ namespace AdobeHostsManager
         private void LogFailureHelp(Exception ex, RuleList fallbackList, string sourceLabel, bool isRemove)
         {
             AppendLog("执行失败：" + ex.Message, LogLevel.Error);
-            AppendLog("排查建议：1) 暂时关闭火绒/360/Defender 的 hosts 或防火墙锁定；2) 确认未被编辑器或 SwitchHosts 占用；3) 如网络受限可在「策略与联动」中填写 HTTP 代理或启用离线列表。", LogLevel.Warning);
+            AppendLog("排查建议：1) 暂时关闭火绒/360/Defender 的 hosts 或防火墙锁定；2) 确认未被编辑器或 SwitchHosts 占用；3) 如网络受限可在「策略与自动更新」中填写 HTTP 代理或启用离线列表。", LogLevel.Warning);
 
             if (!isRemove && fallbackList != null && CoreEngine.ExportManualRuleFile(fallbackList, sourceLabel))
             {
@@ -5949,7 +5011,7 @@ namespace AdobeHostsManager
                 ofd.Filter = "JSON 配置文件 (*.json)|*.json|所有文件 (*.*)|*.*";
                 if (ofd.ShowDialog(this) == DialogResult.OK)
                 {
-                    _txtV2RayConfig.InnerTextBox.Text = ofd.FileName;
+                    _txtV2RayConfig.Text = ofd.FileName;
                 }
             }
         }
@@ -5961,7 +5023,7 @@ namespace AdobeHostsManager
             if (_cmbTaskFreq.SelectedIndex == 1) freq = "WEEKLY";
             else if (_cmbTaskFreq.SelectedIndex == 2) freq = "ONLOGON";
 
-            string timeStr = _txtTaskTime.InnerTextBox.Text.Trim();
+            string timeStr = _txtTaskTime.Text.Trim();
             if (freq != "ONLOGON" && !Regex.IsMatch(timeStr, @"^([01]?\d|2[0-3]):[0-5]\d$"))
             {
                 MessageBox.Show(this, "请输入有效的 24 小时制时间，例如 03:00 或 18:30。", "AdobeHostsManager", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -6216,7 +5278,7 @@ namespace AdobeHostsManager
 
         private void FilterRuleBrowser()
         {
-            string kw = _txtRuleSearch.InnerTextBox.Text.Trim().ToLowerInvariant();
+            string kw = _txtRuleSearch.Text.Trim().ToLowerInvariant();
             _filteredDomains = new List<string>(_allCachedDomains.Count);
             if (string.IsNullOrEmpty(kw))
             {
@@ -6265,7 +5327,7 @@ namespace AdobeHostsManager
                         lvi.SubItems.Add(r.InHostsFile ? "已写入" : "未写入");
                         lvi.SubItems.Add(r.ResolvedIps);
                         ListViewItem.ListViewSubItem vSub = lvi.SubItems.Add(r.Verdict);
-                        vSub.ForeColor = r.IsBlocked ? TechTheme.AccentEmerald : TechTheme.AccentCrimsonHover;
+                        vSub.ForeColor = r.IsBlocked ? Color.FromArgb(16, 124, 16) : Color.FromArgb(196, 43, 28);
                         _lvDnsResults.Items.Add(lvi);
                     }
                     _lvDnsResults.EndUpdate();
@@ -6301,7 +5363,7 @@ namespace AdobeHostsManager
                         lvi.SubItems.Add(m.LatencyMs + " ms");
                         lvi.SubItems.Add(m.Revision);
                         ListViewItem.ListViewSubItem stSub = lvi.SubItems.Add(m.Message);
-                        stSub.ForeColor = m.Reachable ? TechTheme.AccentEmerald : TechTheme.AccentCrimsonHover;
+                        stSub.ForeColor = m.Reachable ? Color.FromArgb(16, 124, 16) : Color.FromArgb(196, 43, 28);
                         _lvMirrorResults.Items.Add(lvi);
                     }
                     _lvMirrorResults.EndUpdate();

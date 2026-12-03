@@ -4,7 +4,7 @@
 
 ---
 
-**AdobeHostsManager (v1.1)** 是一款专为 Windows 平台设计的 **GUI + CLI 双模式** 自动化工具，用于一站式管理 **Adobe 正版校验与遥测屏蔽规则**。双击直接打开暗色科技风图形界面（默认最大化并自动适配系统 DPI 缩放），带参数运行则自动切换至静默命令行模式。
+**AdobeHostsManager (v1.1)** 是一款专为 Windows 平台设计的 **GUI + CLI 双模式** 自动化工具，用于一站式管理 **Adobe 正版校验与遥测屏蔽规则**。双击直接打开 Windows 原生图形界面（默认最大化并自动适配系统 DPI 缩放），带参数运行则自动切换至静默命令行模式。
 
 * **作者**：`@空影メイオウ SORAKAGEMEIOU`
 * **上游规则源**：[ignaciocastro/a-dove-is-dumb](https://github.com/ignaciocastro/a-dove-is-dumb)
@@ -31,8 +31,8 @@
 6. **策略持久化、计划任务与诊断自检**
    * 配置自动保存至 `%APPDATA%\AdobeHostsManager\settings.json`，支持一键读取系统 HTTP 代理与创建 **Windows 计划任务**（每日/每周/开机登录最高权限静默更新）。
    * 内置 **DNS 拦截验证**（实测核心域名是否真正解析阻断）与 **全镜像源延迟测速**。
-7. **暗色科技风界面与全场景 DPI / 用户缩放适配**
-   * 原生 Win32/GDI+ 矢量自绘 UI（零第三方运行库依赖），启用暗色标题栏，默认启动最大化。
+7. **Windows 原生界面与全场景 DPI / 用户缩放适配**
+   * 采用标准 Windows 原生 WinForms 控件与视觉样式（零第三方运行库依赖），默认启动最大化。
    * 支持 Per-Monitor V2 DPI 感知，顶部栏提供缩放切换（`自动` / `90%` / `100%` / `115%` / `125%` / `150%` / `175%`）及快捷键 `Ctrl + (+)` / `Ctrl + (-)` / `Ctrl + 0`。
 
 ## 快速开始
